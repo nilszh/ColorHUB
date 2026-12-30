@@ -52,3 +52,5 @@ Quellenangabe dazu. Der offizielle PawnIO-Installer darf laut Entwickler unverä
 - Richtiger Release: ein Installer, der PawnIO mitbringt, damit niemand etwas gesondert herunterladen muss (Wunsch von Nils).
 - Lian Li HydroShift II LCD-S: Das direkte Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). L-Connect 3 muss dafür
   beendet sein. Nur nach Zustimmung testen. Solange ColorHUB die Pumpe nicht regelt, L-Connect nicht beenden.
+  Ausgelesen am 30-12-2026 ohne L-Connect (WinUSB, nur die Abfragen 0x0A und 0xFA, kein Hänger): Firmware lianlih2s_0001_0027, Pumpe
+  1702 bis 1709 U/min aus eigener Regelung, Wassertemperatur und drei Lüfter melden 0, Byte 8 der Antwort ist 0x0B.
