@@ -5,7 +5,7 @@ Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. 
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
 - ASUS Mainboard (drei ARGB-Anschlüsse): wird gefunden, aber am Test-PC leuchtet dort nichts, vermutlich ist nichts angeschlossen.
-- Cherry MX 3.1: eigene Anbindung. Die Tastatur antwortet auf die Befehle, ob sie die Farbe richtig zeigt, muss Nils noch bestätigen.
+- Cherry MX 3.1: eigene Anbindung, Farben von Nils am Gerät bestätigt (30-12-2026).
 - USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
   Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
 - Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): am Gerät geprüft, Farben von Nils bestätigt (30-12-2026).
