@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ColorHUB</title>
+<style>
+:root{--bg:#0F1113;--pane:#16181B;--card:#1D2024;--up:#2A2E34;--line:#2A2E34;--edge:#59616B;--text:#F4F5F6;--dim:#AEB5BD;--gold:#F2C14E;--ink:#17191C;--ok:#5FD38D;color-scheme:dark}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#434A54 transparent}
+[hidden]{display:none!important}
+html{user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:500 15px/1.4 Barlow,Bahnschrift,"Segoe UI",system-ui,sans-serif}
+button,input{font:inherit;color:inherit;margin:0}
+button{border:0;background:none;cursor:pointer;padding:0;text-align:inherit}
+button:disabled,input:disabled{opacity:.4;cursor:default}
+:is(button,input):focus-visible{outline:2px solid #fff;outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font-size:24px;line-height:30px}h2{font-size:18px;line-height:24px}h3{font-size:14px;line-height:20px;font-weight:600;color:var(--dim)}
+svg{display:block;flex:none}
+.dim{color:var(--dim)}
+#app{display:grid;grid-template-columns:228px minmax(0,1fr);height:100%;background:var(--pane)}
+.side{display:flex;flex-direction:column;gap:4px;padding:18px 12px 16px;min-height:0;overflow:auto}
+.logo{display:flex;align-items:center;gap:11px;padding:0 2px 16px;font-size:21px;font-weight:700}
+#navs{display:flex;flex-direction:column;gap:4px}
+.to{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:10px;font-weight:600;color:var(--dim)}
+.to:hover{color:var(--text)}.to[aria-current=page]{background:var(--up);color:var(--text)}.to[aria-current=page] svg{color:var(--gold)}
+.state{margin-top:auto;padding:14px 12px 12px;font-size:14px;line-height:19px;color:var(--dim)}
+.state b{color:var(--text)}.state div{display:flex;align-items:center;gap:8px}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:#8D96A1}.dot.ok{background:var(--ok)}.dot.bad{background:#F0656B}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;background:var(--up);font-weight:600;flex:none}
+.btn:hover:not(:disabled){background:#363B43}.btn.pri{background:var(--gold);color:var(--ink)}.btn.pri:hover{background:#FFD36B}
+.ver{padding:12px 12px 0;font-size:14px;line-height:19px;color:var(--dim)}.ver b{display:block;font-size:15px;color:var(--text)}
+main{min-width:0;min-height:0;background:var(--bg);box-shadow:-1px 0 0 var(--line);overflow:auto}
+#colors{display:flex;flex-direction:column;min-height:100%}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:68px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.tab{min-height:44px;padding:0 15px;border-radius:10px;font-weight:600;color:var(--dim)}.tab:hover{color:var(--text)}.tab[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.ico{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--dim)}.ico:hover:not(:disabled){background:var(--up);color:var(--text)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 336px;flex:1}
+.stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-width:0;padding:16px 20px}
+.stage>p{font-size:14px;color:var(--dim);text-align:center}
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--card)}
+.seg button{flex:1;min-height:40px;padding:0 8px;border-radius:9px;text-align:center;font-weight:600;color:var(--dim)}.seg button:hover:not(:disabled){color:var(--text)}.seg [aria-pressed=true]{background:#434A54;color:#fff}
+.insp .seg{background:var(--bg)}
+#pic{position:relative;width:100%;max-width:640px;aspect-ratio:640/560}
+#pic>svg{position:absolute;inset:0;width:100%;height:100%}
+.part{position:absolute;border-radius:14px;border:2px solid transparent}.part:hover{border-color:var(--edge)}.part[aria-pressed=true]{border-color:var(--gold)}
+.atmen{animation:br 3.2s ease-in-out infinite}.verlauf{animation:hu 7s linear infinite}
+@keyframes br{50%{opacity:.2}}@keyframes hu{to{filter:hue-rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.atmen,.verlauf{animation:none}}
+.insp{display:flex;flex-direction:column;gap:18px;padding:18px;background:var(--pane);border-left:1px solid var(--line)}
+.who{display:flex;align-items:center;gap:12px}.who>span{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line)}.who i{width:22px;height:22px;border-radius:50%;background:var(--edge)}
+.who p{font-size:14px;color:var(--dim)}
+.note{padding:10px 12px;border-radius:10px;background:var(--card);font-size:14px;color:var(--dim)}
+#edit{display:flex;flex-direction:column;gap:18px}.col{display:flex;flex-direction:column;gap:8px}
+.sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sws button{height:44px;border-radius:9px;border:2px solid transparent}.sws [aria-pressed=true]{border-color:#fff;box-shadow:inset 0 0 0 2px var(--pane)}
+.own{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 12px;border-radius:10px;background:var(--card)}
+input[type=color]{width:52px;height:36px;padding:3px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);cursor:pointer}
+input[type=range]{width:100%;height:28px;accent-color:var(--gold)}
+input[type=number],input[type=text]{height:44px;padding:0 12px;border:1px solid var(--edge);border-radius:10px;background:var(--bg);min-width:0}input[type=number]{width:90px}
+.val{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--dim)}.val output{color:var(--text)}
+.page{padding:28px 36px 40px}.page>*{max-width:760px}.page>.dim{margin:4px 0 20px}
+.card{border-radius:16px;background:var(--pane);border:1px solid var(--line);margin:0 0 24px}
+.line{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px}.line+.line{border-top:1px solid var(--line)}
+.line .t{flex:1 1 180px;min-width:0}.line .t p{font-size:14px;color:var(--dim)}
+.line>i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--edge)}
+.badge{flex:none;padding:3px 10px;border-radius:8px;font-size:14px;font-weight:600;background:var(--up);color:var(--dim);white-space:nowrap}.badge.ok{color:var(--ok)}.badge.gold{color:var(--gold)}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.sw{flex:none;display:grid;place-items:center;width:50px;height:44px}.sw span{display:block;width:46px;height:26px;padding:3px;border-radius:13px;background:#434A54;transition:background .15s}.sw span::after{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true] span{background:#1E8A4C}.sw[aria-checked=true] span::after{transform:translateX(20px)}
+dialog{width:min(420px,calc(100vw - 32px));padding:20px;border:1px solid #434A54;border-radius:20px;background:var(--pane);color:var(--text)}dialog::backdrop{background:#000B}dialog form{display:flex;flex-direction:column;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#msg{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:var(--text);color:var(--ink);font-weight:600;width:max-content;max-width:calc(100vw - 32px)}
+@media (max-width:1080px){.work{grid-template-columns:minmax(0,1fr) 300px}}
+@media (max-width:860px){html,body,#app{height:auto}#app,.work{grid-template-columns:minmax(0,1fr)}main{overflow:visible}.side{padding:12px}#navs{flex-direction:row;gap:0}.to{gap:6px;padding:0 8px}.state,.ver{display:none}.insp{border-left:0;border-top:1px solid var(--line)}.top{padding:10px 8px;gap:0}.top .tab{padding:0 11px}.top .ico{width:40px}.page{padding:22px 16px}.line{flex-wrap:wrap}.line>.btn,.line>input{margin-left:auto}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav class="side" aria-label="Bereiche">
+    <div class="logo"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1D2024"/><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M24 8a16 16 0 0 1 13.900 8" stroke="#F2C14E"/><path d="M40 25a16 16 0 0 1-8 13" stroke="#1E8A4C"/><path d="M23 40a16 16 0 0 1-13-8" stroke="#2F62C9"/><path d="M8 23a16 16 0 0 1 7-12" stroke="#7350BD"/></g><circle cx="24" cy="24" r="6" fill="#F4F5F6"/></svg><span>ColorHUB</span></div>
+    <div id="navs"></div>
+    <div class="state" role="status"><div><span class="dot" id="dot"></span><b id="stTitle">Verbinde …</b></div><span id="stText"></span></div>
+    <button class="btn" id="power" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><span></span></button>
+    <div class="ver"><b>ColorHUB</b><span id="ver"></span></div>
+  </nav>
+  <main>
+    <section id="colors">
+      <div class="top" id="top" role="group" aria-label="Profile"></div>
+      <div class="work">
+        <div class="stage">
+          <div class="seg" id="scope" role="group" aria-label="Farbe gilt für" style="width:100%;max-width:300px"></div>
+          <div id="pic">
+            <svg viewBox="0 0 640 560" aria-hidden="true">
+              <defs><filter id="gl" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="16"/></filter><filter id="gb" x="-1500%" y="-20%" width="3100%" height="140%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+              <rect x="40" y="16" width="416" height="418" rx="26" fill="#16181B" stroke="#434A54" stroke-width="2"/>
+              <rect x="66" y="42" width="272" height="262" rx="12" fill="#1D2024" stroke="#2A2E34" stroke-width="2"/>
+              <path d="M96 60h40M96 70h28M206 212h90M206 222h60M306 70v60M316 70v60" stroke="#343A42" stroke-width="4" stroke-linecap="round"/>
+              <g data-lit="board"><rect x="72" y="60" width="10" height="226" rx="5" fill="currentColor" filter="url(#gb)"/><rect x="74" y="60" width="6" height="226" rx="3" fill="currentColor"/></g>
+              <g stroke="#59616B" stroke-width="1.500" stroke-dasharray="5 5"><circle cx="160" cy="134" r="42" fill="#0F1113"/><rect x="242" y="72" width="16" height="128" rx="5" fill="#2A2E34"/><rect x="268" y="72" width="16" height="128" rx="5" fill="#2A2E34"/><rect x="96" y="238" width="236" height="52" rx="10" fill="#2A2E34"/></g>
+              <rect x="143" y="117" width="34" height="34" rx="8" fill="#1D2024"/><circle cx="150" cy="264" r="17" fill="#1D2024"/><circle cx="214" cy="264" r="17" fill="#1D2024"/><circle cx="278" cy="264" r="17" fill="#1D2024"/>
+              <g id="fans"></g>
+              <rect x="56" y="348" width="282" height="70" rx="12" fill="#1D2024"/>
+              <rect x="36" y="462" width="424" height="88" rx="14" fill="#1D2024" stroke="#59616B" stroke-width="1.500" stroke-dasharray="5 5"/><path id="keys" fill="#2A2E34"/>
+              <g fill="#1D2024" stroke="#59616B" stroke-width="1.500"><rect x="506" y="462" width="56" height="88" rx="28" stroke-dasharray="5 5"/><path d="M534 474v18" stroke-width="4" stroke-linecap="round"/></g>
+              <g fill="none" stroke="#59616B" stroke-linecap="round"><path d="M506 356v-16a42 42 0 0 1 84 0v16" stroke-width="7"/><path d="M548 304v110M524 418h48" stroke-width="5" stroke="#343A42"/><rect x="494" y="346" width="22" height="42" rx="10" fill="#1D2024" stroke-width="1.500" stroke-dasharray="5 5"/><rect x="580" y="346" width="22" height="42" rx="10" fill="#1D2024" stroke-width="1.500" stroke-dasharray="5 5"/></g>
+            </svg>
+            <div id="parts"></div>
+          </div>
+          <p>Gerät anklicken und die Farbe wählen. Gestrichelt heißt: lässt sich noch nicht steuern.</p>
+        </div>
+        <aside class="insp" aria-label="Gerät bearbeiten">
+          <div class="who"><span><i id="whoDot"></i></span><div><h2 id="whoName"></h2><p id="whoSub"></p></div></div>
+          <p class="note" id="note" hidden></p>
+          <button class="btn" id="again" type="button" hidden>Neu suchen</button>
+          <div id="edit">
+            <div class="col"><h3>Farbe</h3><div class="sws" id="sws"></div>
+              <label class="own"><span style="flex:1">Eigene Farbe</span><span class="dim" id="hex"></span><input type="color" id="color"></label></div>
+            <label class="col"><span class="val"><span>Helligkeit</span><output id="brVal"></output></span><input type="range" id="br" min="0" max="100"></label>
+            <div class="col"><h3>Effekt</h3><div class="seg" id="fx" role="group" aria-label="Effekt"></div></div>
+            <button class="btn" id="copy" type="button">Auf alle Geräte übertragen</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section id="devices" class="page" hidden></section>
+    <section id="settings" class="page" hidden></section>
+  </main>
+</div>
+<dialog id="dlg"></dialog>
+<p id="msg" role="status" hidden></p>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+function h(tag, p, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(p || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'c') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'bg') e.style.background = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...kids.flat(3).filter((x) => x != null && x !== false));
+  return e;
+}
+const icon = (d) => { const t = document.createElement('template'); t.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`; return t.content.firstChild; };
+const seg = (box, opts, cur, f) => box.replaceChildren(...opts.map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(k === cur), onclick: () => f(k) }, t)));
+
+// live: ColorHUB kann das Gerät grundsätzlich steuern
+const DEV = [
+  { id: 'board', live: true, name: 'ASUS Mainboard', how: 'B850 MAX GAMING WIFI W', box: [62, 38, 280, 270] },
+  { id: 'fans', live: true, name: 'NZXT Lüfter', how: 'RGB & Fan Controller', box: [346, 34, 102, 318] },
+  { id: 'ram', name: 'Corsair Arbeitsspeicher', how: 'Braucht zusätzlich den Treiber PawnIO. Kommt als Nächstes.', st: 'Folgt', box: [234, 64, 58, 144] },
+  { id: 'keys', name: 'Cherry Tastatur', how: 'MX 3.1, braucht eine eigene Anbindung.', st: 'Folgt', box: [32, 458, 432, 96] },
+  { id: 'pump', name: 'Lian Li Wasserkühlung', how: 'HydroShift II LCD-S, über L-Connect oder eine eigene Anbindung.', st: 'Folgt', box: [110, 84, 100, 100] },
+  { id: 'gpu', name: 'Gigabyte Grafikkarte', how: 'RTX 4080 SUPER, diese Variante fehlt in OpenRGB 1.1.', st: 'Offen', box: [92, 234, 244, 60] },
+  { id: 'mouse', name: 'Logitech Funkgerät', how: 'Vermutlich eine Maus, der Empfänger fehlt in OpenRGB.', st: 'Offen', box: [500, 456, 68, 98] },
+  { id: 'head', name: 'Logitech A50 X', how: 'Headset, nicht in OpenRGB gefunden.', st: 'Offen', box: [486, 290, 124, 136] }
+];
+const LIVE = DEV.filter((d) => d.live);
+const SW = [['Gold', '#FFB000'], ['Rot', '#FF2D2D'], ['Pink', '#FF3DA5'], ['Violett', '#8A4DFF'], ['Blau', '#2F6BFF'], ['Türkis', '#00D5E0'], ['Grün', '#22D364'], ['Weiß', '#FFFFFF']];
+const NAV = [['colors', 'Farben', 'M12 3s-6 6.500-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11M9 14a3 3 0 0 0 3 3'], ['devices', 'Geräte', 'M4 4h16v12H4zM9 20h6M12 16v4'], ['settings', 'Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']];
+let S = null, L = { ready: false, devices: {}, error: '' }, auto = false, version = '', page = 'colors', sel = 'board', lost = false;
+
+let msgTimer;
+function say(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('msg').hidden = true; }, 4000); }
+async function api(path, body) {
+  const r = await fetch('/api/' + path, { method: body === undefined ? 'GET' : 'POST', headers: { 'X-Hub': 'local' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+}
+// Speichert immer den ganzen Stand. Beim Ziehen am Regler höchstens alle 80 ms, der letzte Stand geht nie verloren.
+let dirty = false, sending = false;
+function save() { dirty = true; draw(); push(); }
+async function push() {
+  if (sending || !dirty) return;
+  sending = true; dirty = false;
+  try { await api('save', S); lost = false; } catch (e) { say(e.message); }
+  setTimeout(() => { sending = false; push(); }, 80);
+}
+function take(j) { L = j.light; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
+async function refresh() {
+  try { const j = await api('state'); lost = false; take(j); } catch { lost = true; }
+  if (S) draw();
+}
+const act = async (path, body) => { try { take(await api(path, body)); draw(); } catch (e) { say(e.message); } };
+
+const look = (id) => S.profs[S.prof].d[id];
+const isLive = (id) => !!L.devices[id];
+function edit(ch, all) { for (const d of LIVE) if (all || S.all || d.id === sel) Object.assign(look(d.id), ch); S.on = true; save(); }
+function status(id) {
+  const d = DEV.find((x) => x.id === id);
+  if (!d.live) return [d.st, d.st === 'Folgt' ? 'gold' : ''];
+  if (isLive(id)) return ['Verbunden', 'ok'];
+  if (!L.ready) return [L.error ? 'Fehler' : 'Suche …', ''];
+  return [id === 'fans' && L.cam ? 'Belegt' : 'Nicht gefunden', 'gold'];
+}
+function why(id) {
+  const d = DEV.find((x) => x.id === id);
+  if (!d.live) return d.how;
+  if (isLive(id)) {
+    const e = L.devices[id];
+    return e.leds ? '' : 'Verbunden, aber es sind keine LEDs eingetragen. Trag unter „Geräte“ ein, wie viele LEDs angeschlossen sind.';
+  }
+  if (!L.ready) return L.error || 'ColorHUB sucht gerade nach Geräten.';
+  if (id === 'fans' && L.cam) return 'Ein anderes Programm hält den Controller fest, sehr wahrscheinlich NZXT CAM. Beendest du CAM, regelt es auch deine Lüfter und Pumpe nicht mehr. Danach auf „Neu suchen“ klicken.';
+  return 'Das Gerät wurde nicht gefunden.';
+}
+
+function draw() {
+  $('ver').textContent = version ? 'Version ' + version + ', Prototyp' : '';
+  $('navs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', b.dataset.p === page ? 'page' : 'false'));
+  for (const [k] of NAV) $(k).hidden = k !== page;
+  const n = Object.keys(L.devices).length, lit = S.on ? LIVE.filter((d) => isLive(d.id) && L.devices[d.id].leds && look(d.id).br > 0).length : 0;
+  $('dot').className = 'dot ' + (lost || L.error ? 'bad' : L.ready ? 'ok' : '');
+  $('stTitle').textContent = lost ? 'ColorHUB antwortet nicht' : L.error ? 'OpenRGB läuft nicht' : L.ready ? n + (n === 1 ? ' Gerät verbunden' : ' Geräte verbunden') : 'Suche Geräte …';
+  $('stText').textContent = !S.on ? 'Licht ist aus' : S.profs[S.prof].t + ': ' + (lit === 1 ? '1 Gerät leuchtet' : lit + ' Geräte leuchten');
+  $('power').className = 'btn' + (S.on ? '' : ' pri'); $('power').lastElementChild.textContent = S.on ? 'Licht ausschalten' : 'Licht einschalten';
+  if (page === 'colors') drawColors(); else if (page === 'devices') drawDevices(); else drawSettings();
+}
+// Neu zeichnen nur, wenn sich etwas geändert hat. So bleiben Fokus und Eingaben erhalten.
+const seen = new Map();
+function fresh(box, key) { key = JSON.stringify(key); if (seen.get(box) === key) return false; seen.set(box, key); return true; }
+function keepFocus(box, f) {
+  const all = () => [...box.querySelectorAll('button,input')], at = all().indexOf(document.activeElement);
+  f(); if (at >= 0 && all()[at]) all()[at].focus({ preventScroll: true });
+}
+function drawColors() {
+  if (fresh('top', [S.prof, S.profs.map((p) => p.t)])) keepFocus($('top'), () => $('top').replaceChildren(
+    ...S.profs.map((p, i) => h('button', { type: 'button', c: 'tab', 'aria-pressed': String(i === S.prof), onclick: () => { S.prof = i; save(); } }, p.t)),
+    h('button', { type: 'button', c: 'ico', title: 'Profil hinzufügen', 'aria-label': 'Profil hinzufügen', disabled: S.profs.length >= 20, onclick: () => name('Neues Profil', '', (t) => { S.profs.push({ t, d: structuredClone(S.profs[S.prof].d) }); S.prof = S.profs.length - 1; save(); }) }, icon('M12 5v14M5 12h14')),
+    h('button', { type: 'button', c: 'ico', title: 'Profil umbenennen', 'aria-label': 'Profil umbenennen', onclick: () => name('Profil umbenennen', S.profs[S.prof].t, (t) => { S.profs[S.prof].t = t; save(); }) }, icon('M4 20l1-5L16 4l4 4L9 19zM14 6l4 4')),
+    h('button', { type: 'button', c: 'ico', title: 'Profil löschen', 'aria-label': 'Profil löschen', disabled: S.profs.length < 2, onclick: del }, icon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13'))));
+  if (fresh('scope', S.all)) keepFocus($('scope'), () => seg($('scope'), [[false, 'Einzeln'], [true, 'Alle gleich']], S.all, (v) => { S.all = v; if (v) edit({ ...look(LIVE.some((d) => d.id === sel) ? sel : 'board') }, true); else save(); }));
+  for (const g of document.querySelectorAll('[data-lit]')) {
+    const k = look(g.dataset.lit), ok = isLive(g.dataset.lit) && L.devices[g.dataset.lit].leds > 0;
+    g.style.color = ok ? k.c : '#434A54'; g.style.opacity = !ok ? 1 : S.on ? k.br / 100 : 0;
+    g.parentElement.setAttribute('class', ok && S.on && k.fx !== 'fest' ? k.fx : '');
+  }
+  for (const b of $('parts').children) b.setAttribute('aria-pressed', String(b.dataset.id === sel || (S.all && LIVE.some((d) => d.id === b.dataset.id))));
+  const d = DEV.find((x) => x.id === sel), k = d.live && look(sel), many = S.all && d.live, note = why(sel);
+  $('whoName').textContent = many ? 'Alle Geräte' : d.name; $('whoSub').textContent = many ? 'Eine Farbe für alles' : status(sel)[0];
+  $('whoDot').style.background = k && S.on && isLive(sel) ? k.c : '';
+  $('note').hidden = !note; $('note').textContent = note; $('again').hidden = !d.live || isLive(sel) || !L.ready && !L.error; $('edit').hidden = !k;
+  if (!k) return;
+  if (fresh('sws', k.c)) keepFocus($('sws'), () => $('sws').replaceChildren(...SW.map(([t, c]) => h('button', { type: 'button', bg: c, title: t, 'aria-label': t, 'aria-pressed': String(k.c.toUpperCase() === c), onclick: () => edit({ c }) }))));
+  $('hex').textContent = k.c.toUpperCase(); $('color').value = k.c.toLowerCase(); $('br').value = k.br; $('brVal').textContent = k.br + ' %';
+  if (fresh('fx', [k.fx])) keepFocus($('fx'), () => seg($('fx'), [['fest', 'Fest'], ['atmen', 'Atmen'], ['verlauf', 'Verlauf']], k.fx, (fx) => edit({ fx })));
+}
+function drawDevices() {
+  if (!fresh('devices', [L, S.sizes, S.on, S.profs[S.prof].d])) return;
+  keepFocus($('devices'), () => $('devices').replaceChildren(
+    h('div', { c: 'head' }, h('div', {}, h('h1', {}, 'Geräte'), h('p', { c: 'dim' }, 'Was ColorHUB an deinem PC steuern kann.')), h('button', { type: 'button', c: 'btn', onclick: () => act('rescan', '') }, 'Neu suchen')),
+    h('div', { c: 'card' }, DEV.map((d) => { const [t, c] = status(d.id); return h('div', { c: 'line' }, h('i', { bg: d.live && isLive(d.id) && S.on ? look(d.id).c : null }), h('div', { c: 't' }, h('b', {}, d.name), h('p', {}, d.live && !isLive(d.id) ? why(d.id) : d.how)), h('span', { c: 'badge ' + c }, t)); })),
+    ...LIVE.filter((d) => isLive(d.id) && L.devices[d.id].zones.some((z) => !z.fix)).map((d) => [
+      h('h2', {}, 'Anschlüsse: ' + d.name), h('p', { c: 'dim' }, 'Wie viele LEDs an einem Anschluss hängen, erkennt das Mainboard nicht. 0 heißt: nichts angeschlossen.'),
+      h('div', { c: 'card' }, L.devices[d.id].zones.map((z) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, z.name), h('p', {}, z.fix ? z.leds + (z.leds === 1 ? ' LED, fest verbaut' : ' LEDs, fest verbaut') : 'Höchstens ' + z.max)),
+        !z.fix && h('input', { type: 'number', min: 0, max: z.max, value: S.sizes[d.id + '/' + z.name] ?? z.leds, 'aria-label': 'LEDs an ' + z.name, onchange: (e) => { const v = Math.max(0, Math.min(z.max, Math.round(+e.target.value) || 0)); e.target.value = v; S.sizes[d.id + '/' + z.name] = v; save(); } }))))]).flat()));
+}
+function drawSettings() {
+  if (!fresh('settings', [auto, S.locked])) return;
+  const sw = (t, sub, on, f) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, t), h('p', {}, sub)), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': t, onclick: f }, h('span')));
+  keepFocus($('settings'), () => $('settings').replaceChildren(h('h1', {}, 'Einstellungen'), h('p', { c: 'dim' }, 'Schließt du das Fenster, läuft ColorHUB unten rechts neben der Uhr weiter.'),
+    h('div', { c: 'card' }, sw('Mit Windows starten', 'ColorHUB startet unauffällig im Hintergrund und setzt dein letztes Profil.', auto, () => act('autostart', !auto)), sw('Licht aus bei gesperrtem PC', 'Schaltet alles aus, bis du dich wieder anmeldest.', S.locked, () => { S.locked = !S.locked; save(); })),
+    h('h2', {}, 'Andere Lichtprogramme'), h('p', { c: 'dim' }, 'Armoury Crate, NZXT CAM, L-Connect 3 und das Corsair-Programm können Farben überschreiben. ColorHUB beendet sie nicht, weil manche auch Lüfter oder Pumpe regeln.'),
+    h('p', { c: 'dim' }, 'Die Geräte steuert OpenRGB (GPL-2.0, openrgb.org). ColorHUB erlaubt ihm nur Mainboard und NZXT.')));
+}
+function name(title, v, f) {
+  const n = h('input', { type: 'text', maxlength: 24, value: v, 'aria-label': 'Name' });
+  $('dlg').replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); const t = n.value.trim(); if (!t) return say('Gib einen Namen ein.'); $('dlg').close(); f(t); } }, h('h2', {}, title), n, h('div', { c: 'two' }, h('button', { type: 'button', c: 'btn', onclick: () => $('dlg').close() }, 'Abbrechen'), h('button', { c: 'btn pri' }, 'Speichern'))));
+  $('dlg').showModal(); n.focus(); n.select();
+}
+function del() {
+  $('dlg').replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); $('dlg').close(); S.profs.splice(S.prof, 1); S.prof = Math.max(0, S.prof - 1); save(); } }, h('h2', {}, 'Profil „' + S.profs[S.prof].t + '“ löschen?'), h('p', { c: 'dim' }, 'Das lässt sich nicht rückgängig machen.'), h('div', { c: 'two' }, h('button', { type: 'button', c: 'btn', autofocus: true, onclick: () => $('dlg').close() }, 'Abbrechen'), h('button', { c: 'btn' }, 'Löschen'))));
+  $('dlg').showModal();
+}
+
+// Feste Teile
+$('navs').append(...NAV.map(([k, t, d]) => { const b = h('button', { type: 'button', c: 'to', onclick: () => { page = k; draw(); } }, icon(d), h('span', {}, t)); b.dataset.p = k; return b; }));
+$('fans').outerHTML = '<g><g data-lit="fans">' + [83, 191, 299].map((y) => `<circle cx="397" cy="${y}" r="35" fill="none" stroke="currentColor" stroke-width="12" filter="url(#gl)"/><circle cx="397" cy="${y}" r="35" fill="none" stroke="currentColor" stroke-width="6"/><path d="M397 ${y}v-20M397 ${y}l17 10M397 ${y}l-17 10" stroke="#59616B" stroke-width="7" stroke-linecap="round"/>`).join('') + '</g></g>';
+{ const b = document.querySelector('[data-lit=board]'), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.replaceWith(g); g.append(b); }
+{ let p = 'M157.600 524h154v11h-154z'; for (let r = 0; r < 4; r++) for (let i = 0; i < 15; i++) if (!(r === 3 && i > 3 && i < 10)) p += `M${52 + i * 26.4} ${476 + r * 16}h22v11h-22z`; $('keys').setAttribute('d', p); }
+$('parts').append(...DEV.map((d) => { const b = h('button', { type: 'button', c: 'part', title: d.name, 'aria-label': d.name, onclick: () => { sel = d.id; draw(); } }); b.dataset.id = d.id; const [x, y, w, t] = d.box; b.style.cssText = `left:${x / 6.4}%;top:${y / 5.6}%;width:${w / 6.4}%;height:${t / 5.6}%`; return b; }));
+$('power').onclick = () => { S.on = !S.on; save(); };
+$('color').oninput = (e) => edit({ c: e.target.value.toUpperCase() });
+$('br').oninput = (e) => edit({ br: +e.target.value });
+$('copy').onclick = () => { edit({ ...look(sel) }, true); say('Auf alle Geräte übertragen.'); };
+$('again').onclick = () => act('rescan', '');
+refresh(); setInterval(refresh, 1500);
+</script>
+</body>
+</html>
