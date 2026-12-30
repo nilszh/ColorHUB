@@ -8,7 +8,7 @@ Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. 
 - Cherry MX 3.1: eigene Anbindung. Die Tastatur antwortet auf die Befehle, ob sie die Farbe richtig zeigt, muss Nils noch bestätigen.
 - USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
   Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
-- Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): wird erkannt und nimmt Farben an (30-12-2026).
+- Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): am Gerät geprüft, Farben von Nils bestätigt (30-12-2026).
   Braucht den Treiber PawnIO und einmal "Einrichten" unter "Geräte".
 - Folgt: Lian-Li-Wasserkühlung (Pumpe, Lüfter, Licht).
 
