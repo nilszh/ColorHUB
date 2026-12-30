@@ -11,7 +11,9 @@ using System.Web.Script.Serialization;
 // Startet OpenRGB unsichtbar und setzt die Farben.
 static class Light
 {
-    // Nur diese Geräte darf OpenRGB ansprechen. Alle anderen aus detectors.txt sind gesperrt, vor allem RAM und Grafikkarte.
+    // Nur diese Geräte und die USB-Geräte dieser Marken darf OpenRGB ansprechen. Alles andere aus detectors.txt ist gesperrt,
+    // vor allem Arbeitsspeicher und Grafikkarte.
+    static readonly System.Text.RegularExpressions.Regex Brands = new System.Text.RegularExpressions.Regex("^(Razer|Logitech|Corsair|Cherry|SteelSeries|HyperX|Roccat) (?!.*DRAM)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     static readonly string[] Allowed = { "ASUS Aura Motherboard", "NZXT RGB & Fan Controller", "NZXT RGB & Fan Controller 2024" };
     public const int Port = 6790;
     static readonly object gate = new object();
@@ -28,14 +30,14 @@ static class Light
     // Fehlt das Gerät, obwohl die Suche fertig ist?
     public static bool Missing(string id) { lock (gate) return ready && !found.ContainsKey(id); }
 
-    static string Id(RgbDevice d) { return d.Name.IndexOf("NZXT", StringComparison.OrdinalIgnoreCase) >= 0 ? "fans" : d.Type == 0 ? "board" : null; }
+    static string Id(RgbDevice d) { return d.Name.IndexOf("NZXT", StringComparison.OrdinalIgnoreCase) >= 0 ? "fans" : d.Type == 0 ? "board" : "x-" + System.Text.RegularExpressions.Regex.Replace(d.Name.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-'); }
 
     public static object State()
     {
         lock (gate)
             return new
             {
-                ready, error,
+                ready, error, keys = Cherry.Found, keysError = Cherry.Error,
                 devices = found.ToDictionary(x => x.Key, x => new { name = x.Value.Name, leds = x.Value.Leds, zones = x.Value.Zones.Select(z => new { name = z.Name, leds = z.Leds, max = z.Max, fix = z.Min == z.Max }) }),
                 cam = ready && !found.ContainsKey("fans") && Running("NZXT CAM")
             };
@@ -74,7 +76,7 @@ static class Light
         string[] names;
         using (var s = new StreamReader(typeof(Light).Assembly.GetManifestResourceStream("detectors.txt"), Encoding.UTF8)) names = s.ReadToEnd().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         // Jedes Mal neu, damit nie ein gesperrtes Gerät frei wird.
-        var json = new { Detectors = new { detectors = names.ToDictionary(n => n, n => Allowed.Contains(n)) } };
+        var json = new { Detectors = new { detectors = names.ToDictionary(n => n, n => Allowed.Contains(n) || Brands.IsMatch(n)) } };
         File.WriteAllText(Path.Combine(dir, "OpenRGB.json"), new JavaScriptSerializer().Serialize(json), new UTF8Encoding(false));
         try { foreach (var f in Directory.GetFiles(Path.Combine(dir, "logs")).OrderByDescending(f => f).Skip(5)) File.Delete(f); } catch { }
         proc = Process.Start(new ProcessStartInfo(exe, "--server --server-host 127.0.0.1 --server-port " + Port + " --noautoconnect --config \"" + dir + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe) });
@@ -118,7 +120,7 @@ static class Light
             bool again = t - sent > 3000; if (again) sent = t;
             foreach (var d in devs)
             {
-                Look k = s.profs[s.prof].d[d.Key];
+                Look k; if (!s.profs[s.prof].d.TryGetValue(d.Key, out k)) k = s.profs[s.prof].d["board"];
                 int rgb = dark ? 0 : Mix(k, t);
                 moving |= !dark && k.fx != "fest";
                 int was; if (!again && last.TryGetValue(d.Key, out was) && was == rgb) continue;
@@ -132,7 +134,7 @@ static class Light
     static Dictionary<string, RgbDevice> Get(RgbClient c)
     {
         var l = new Dictionary<string, RgbDevice>();
-        foreach (var d in c.List()) { string id = Id(d); if (id != null && !l.ContainsKey(id)) l[id] = d; }
+        foreach (var d in c.List()) { string id = Id(d); if (id.Length > 56) id = id.Substring(0, 56); string n = id; for (int i = 2; l.ContainsKey(n); i++) n = id + "-" + i; l[n] = d; }
         return l;
     }
 

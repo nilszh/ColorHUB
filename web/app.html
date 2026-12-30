@@ -98,12 +98,13 @@ dialog{width:min(420px,calc(100vw - 32px));padding:20px;border:1px solid #434A54
               <rect x="143" y="117" width="34" height="34" rx="8" fill="#1D2024"/><circle cx="150" cy="264" r="17" fill="#1D2024"/><circle cx="214" cy="264" r="17" fill="#1D2024"/><circle cx="278" cy="264" r="17" fill="#1D2024"/>
               <g id="fans"></g>
               <rect x="56" y="348" width="282" height="70" rx="12" fill="#1D2024"/>
-              <rect x="36" y="462" width="424" height="88" rx="14" fill="#1D2024" stroke="#59616B" stroke-width="1.500" stroke-dasharray="5 5"/><path id="keys" fill="#2A2E34"/>
+              <rect x="36" y="462" width="424" height="88" rx="14" fill="#1D2024" stroke="#59616B" stroke-width="1.500"/><g><path id="keys" data-lit="keys" fill="currentColor"/></g>
               <g fill="#1D2024" stroke="#59616B" stroke-width="1.500"><rect x="506" y="462" width="56" height="88" rx="28" stroke-dasharray="5 5"/><path d="M534 474v18" stroke-width="4" stroke-linecap="round"/></g>
               <g fill="none" stroke="#59616B" stroke-linecap="round"><path d="M506 356v-16a42 42 0 0 1 84 0v16" stroke-width="7"/><path d="M548 304v110M524 418h48" stroke-width="5" stroke="#343A42"/><rect x="494" y="346" width="22" height="42" rx="10" fill="#1D2024" stroke-width="1.500" stroke-dasharray="5 5"/><rect x="580" y="346" width="22" height="42" rx="10" fill="#1D2024" stroke-width="1.500" stroke-dasharray="5 5"/></g>
             </svg>
             <div id="parts"></div>
           </div>
+          <div id="more" class="seg" role="group" aria-label="Weitere Geräte" style="flex-wrap:wrap" hidden></div>
           <p>Gerät anklicken und die Farbe wählen. Gestrichelt heißt: lässt sich noch nicht steuern.</p>
         </div>
         <aside class="insp" aria-label="Gerät bearbeiten">
@@ -147,13 +148,13 @@ const DEV = [
   { id: 'board', live: true, name: 'ASUS Mainboard', how: 'B850 MAX GAMING WIFI W', box: [62, 38, 280, 270] },
   { id: 'fans', live: true, name: 'NZXT Lüfter', how: 'RGB & Fan Controller', box: [346, 34, 102, 318] },
   { id: 'ram', name: 'Corsair Arbeitsspeicher', how: 'Braucht zusätzlich den Treiber PawnIO. Kommt als Nächstes.', st: 'Folgt', box: [234, 64, 58, 144] },
-  { id: 'keys', name: 'Cherry Tastatur', how: 'MX 3.1, braucht eine eigene Anbindung.', st: 'Folgt', box: [32, 458, 432, 96] },
+  { id: 'keys', live: true, name: 'Cherry Tastatur', how: 'MX 3.1', box: [32, 458, 432, 96] },
   { id: 'pump', name: 'Lian Li Wasserkühlung', how: 'HydroShift II LCD-S, über L-Connect oder eine eigene Anbindung.', st: 'Folgt', box: [110, 84, 100, 100] },
   { id: 'gpu', name: 'Gigabyte Grafikkarte', how: 'RTX 4080 SUPER, diese Variante fehlt in OpenRGB 1.1.', st: 'Offen', box: [92, 234, 244, 60] },
-  { id: 'mouse', name: 'Logitech Funkgerät', how: 'Vermutlich eine Maus, der Empfänger fehlt in OpenRGB.', st: 'Offen', box: [500, 456, 68, 98] },
-  { id: 'head', name: 'Logitech A50 X', how: 'Headset, nicht in OpenRGB gefunden.', st: 'Offen', box: [486, 290, 124, 136] }
+  { id: 'mouse', name: 'Logitech PRO X 2', how: 'Maus. Eine steuerbare Beleuchtung ist nicht bekannt.', st: 'Ohne Licht', box: [500, 456, 68, 98] },
+  { id: 'head', name: 'Logitech A50 X', how: 'Headset. Eine steuerbare Beleuchtung ist nicht bekannt.', st: 'Ohne Licht', box: [486, 290, 124, 136] }
 ];
-const LIVE = DEV.filter((d) => d.live);
+let LIVE = DEV.filter((d) => d.live);
 const SW = [['Gold', '#FFB000'], ['Rot', '#FF2D2D'], ['Pink', '#FF3DA5'], ['Violett', '#8A4DFF'], ['Blau', '#2F6BFF'], ['Türkis', '#00D5E0'], ['Grün', '#22D364'], ['Weiß', '#FFFFFF']];
 const NAV = [['colors', 'Farben', 'M12 3s-6 6.500-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11M9 14a3 3 0 0 0 3 3'], ['devices', 'Geräte', 'M4 4h16v12H4zM9 20h6M12 16v4'], ['fans2', 'Lüfter', 'M12 12c0-4 1-8 4-8s3 5-4 8c4 0 8 1 8 4s-5 3-8-4c0 4-1 8-4 8s-3-5 4-8c-4 0-8-1-8-4s5-3 8 4'], ['settings', 'Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']];
 let S = null, L = { ready: false, devices: {}, error: '' }, F = { state: 'start', rpm: [] }, auto = false, version = '', page = 'colors', sel = 'board', lost = false;
@@ -173,14 +174,20 @@ async function push() {
   try { await api('save', S); lost = false; } catch (e) { say(e.message); }
   setTimeout(() => { sending = false; push(); }, 80);
 }
-function take(j) { L = j.light; F = j.fans; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
+// Alles, was OpenRGB sonst noch findet, kommt als eigenes Gerät dazu.
+function extras() {
+  for (let i = DEV.length - 1; i >= 0; i--) if (DEV[i].id.startsWith('x-') && !L.devices[DEV[i].id]) DEV.splice(i, 1);
+  for (const [id, d] of Object.entries(L.devices)) if (id.startsWith('x-') && !DEV.some((x) => x.id === id)) DEV.push({ id, live: true, name: d.name, how: 'Über OpenRGB erkannt' });
+  LIVE = DEV.filter((d) => d.live); if (!DEV.some((d) => d.id === sel)) sel = 'board';
+}
+function take(j) { L = j.light; if (L.keys) L.devices.keys = { name: 'Cherry MX 3.1', leds: 1, zones: [] }; extras(); F = j.fans; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
 async function refresh() {
   try { const j = await api('state'); lost = false; take(j); } catch { lost = true; }
   if (S) draw();
 }
 const act = async (path, body) => { try { take(await api(path, body)); draw(); } catch (e) { say(e.message); } };
 
-const look = (id) => S.profs[S.prof].d[id];
+const look = (id) => S.profs[S.prof].d[id] ||= { ...S.profs[S.prof].d.board };
 const isLive = (id) => !!L.devices[id];
 function edit(ch, all) { for (const d of LIVE) if (all || S.all || d.id === sel) Object.assign(look(d.id), ch); S.on = true; save(); }
 function status(id) {
@@ -194,7 +201,7 @@ function why(id) {
   const d = DEV.find((x) => x.id === id);
   if (!d.live) return d.how;
   if (isLive(id)) {
-    const e = L.devices[id];
+    const e = L.devices[id]; if (id === 'keys') return L.keysError;
     return e.leds ? '' : 'Verbunden, aber es sind keine LEDs eingetragen. Trag unter „Geräte“ ein, wie viele LEDs angeschlossen sind.';
   }
   if (!L.ready) return L.error || 'ColorHUB sucht gerade nach Geräten.';
@@ -233,6 +240,8 @@ function drawColors() {
     g.parentElement.setAttribute('class', ok && S.on && k.fx !== 'fest' ? k.fx : '');
   }
   for (const b of $('parts').children) b.setAttribute('aria-pressed', String(b.dataset.id === sel || (S.all && LIVE.some((d) => d.id === b.dataset.id))));
+  const more = DEV.filter((x) => !x.box); $('more').hidden = !more.length;
+  if (fresh('more', [more.map((x) => x.id), sel])) keepFocus($('more'), () => seg($('more'), more.map((x) => [x.id, x.name]), sel, (v) => { sel = v; draw(); }));
   const d = DEV.find((x) => x.id === sel), k = d.live && look(sel), many = S.all && d.live, note = why(sel);
   $('whoName').textContent = many ? 'Alle Geräte' : d.name; $('whoSub').textContent = many ? 'Eine Farbe für alles' : status(sel)[0];
   $('whoDot').style.background = k && S.on && isLive(sel) ? k.c : '';
@@ -265,12 +274,14 @@ function drawFans() {
     live && h('p', { c: 'dim' }, (F.temp == null ? 'Grafikkarte: keine Temperatur' : 'Grafikkarte: ' + F.temp + ' °C') + ', Prozessor: ' + F.load + ' % Last')].filter(Boolean)));
 }
 function drawSettings() {
-  if (!fresh('settings', [auto, S.locked])) return;
+  if (!fresh('settings', [auto, S.locked, P, busy])) return;
   const sw = (t, sub, on, f) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, t), h('p', {}, sub)), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': t, onclick: f }, h('span')));
   keepFocus($('settings'), () => $('settings').replaceChildren(h('h1', {}, 'Einstellungen'), h('p', { c: 'dim' }, 'Schließt du das Fenster, läuft ColorHUB unten rechts neben der Uhr weiter.'),
     h('div', { c: 'card' }, sw('Mit Windows starten', 'ColorHUB startet unauffällig im Hintergrund und setzt dein letztes Profil.', auto, () => act('autostart', !auto)), sw('Licht aus bei gesperrtem PC', 'Schaltet alles aus, bis du dich wieder anmeldest.', S.locked, () => { S.locked = !S.locked; save(); })),
-    h('h2', {}, 'Andere Lichtprogramme'), h('p', { c: 'dim' }, 'Armoury Crate, NZXT CAM, L-Connect 3 und das Corsair-Programm können Farben überschreiben. ColorHUB beendet sie nicht, weil manche auch Lüfter oder Pumpe regeln.'),
-    h('p', { c: 'dim' }, 'Die Geräte steuert OpenRGB (GPL-2.0, openrgb.org). ColorHUB erlaubt ihm nur Mainboard und NZXT.')));
+    h('div', { c: 'head' }, h('div', {}, h('h2', {}, 'Andere Programme'), h('p', { c: 'dim' }, 'Sie steuern dieselben Geräte und können Farben überschreiben.'))),
+    h('div', { c: 'card' }, P.length ? P.map((p) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, p.name), h('p', {}, p.job), h('p', {}, (p.running ? 'Läuft gerade' : 'Läuft nicht') + (p.auto ? ', startet mit Windows' : ', startet nicht mit Windows'))),
+      (p.running || p.auto) && h('button', { type: 'button', c: 'btn', disabled: busy, 'aria-label': p.name + ' beenden', onclick: () => ask([p], true) }, 'Beenden'), p.off && !p.auto && h('button', { type: 'button', c: 'btn', disabled: busy, 'aria-label': p.name + ' wieder einschalten', onclick: () => flip([p.id], 'on') }, 'Wieder einschalten'))) : h('div', { c: 'line' }, h('p', { c: 'dim' }, 'Keine gefunden.'))),
+    h('p', { c: 'dim' }, 'Die Geräte steuert OpenRGB (GPL-2.0, openrgb.org). ColorHUB erlaubt ihm nur Mainboard, NZXT und USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat.')));
 }
 function name(title, v, f) {
   const n = h('input', { type: 'text', maxlength: 24, value: v, 'aria-label': 'Name' });
@@ -282,18 +293,37 @@ function del() {
   $('dlg').showModal();
 }
 
+// Andere Programme: erkennen, fragen, beenden
+let P = [], busy = false;
+async function programs() { try { P = (await api('programs')).programs; draw(); } catch (e) { say(e.message); } }
+async function flip(ids, how) {
+  busy = true; draw(); say(how === 'off' ? 'Einen Moment. Windows fragt vielleicht nach deiner Erlaubnis.' : 'Einen Moment …');
+  try { P = (await api('programs/' + how, ids)).programs; say(how === 'off' ? 'Beendet. Der Autostart ist aus.' : 'Der Autostart ist wieder an.'); } catch (e) { say(e.message); await programs(); }
+  busy = false; draw();
+}
+function ask(list, one) {
+  const pick = new Set(list.filter((p) => one || p.ok).map((p) => p.id)), go = h('button', { c: 'btn pri' }, 'Beenden');
+  const set = () => { go.disabled = !pick.size; }; set();
+  $('dlg').replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); $('dlg').close(); flip([...pick], 'off'); } }, h('h2', {}, one ? list[0].name + ' beenden?' : 'Andere Programme beenden?'),
+    h('p', { c: 'dim' }, 'ColorHUB beendet das Programm und schaltet seinen Autostart aus. In den Einstellungen kannst du das rückgängig machen.'),
+    one ? h('p', { c: 'note' }, list[0].job) : h('div', { c: 'card', style: 'margin:0;max-height:46vh;overflow:auto' }, list.map((p) => h('label', { c: 'line', style: 'flex-wrap:nowrap;align-items:flex-start' }, h('input', { type: 'checkbox', checked: p.ok, style: 'width:20px;height:20px;margin:2px 0 0;accent-color:var(--gold);flex:none', onchange: (e) => { if (e.target.checked) pick.add(p.id); else pick.delete(p.id); set(); } }), h('span', { c: 't' }, h('b', {}, p.name), h('p', {}, p.job))))),
+    h('div', { c: 'two' }, h('button', { type: 'button', c: 'btn', onclick: () => $('dlg').close() }, one ? 'Abbrechen' : 'Später'), go),
+    !one && h('button', { type: 'button', c: 'btn', onclick: () => { S.asked = [...new Set([...S.asked, ...list.map((p) => p.id)])]; $('dlg').close(); save(); } }, 'Nicht mehr fragen')));
+  $('dlg').showModal();
+}
+
 // Feste Teile
-$('navs').append(...NAV.map(([k, t, d]) => { const b = h('button', { type: 'button', c: 'to', onclick: () => { page = k; draw(); } }, icon(d), h('span', {}, t)); b.dataset.p = k; return b; }));
+$('navs').append(...NAV.map(([k, t, d]) => { const b = h('button', { type: 'button', c: 'to', onclick: () => { page = k; draw(); if (k === 'settings') programs(); } }, icon(d), h('span', {}, t)); b.dataset.p = k; return b; }));
 $('fans').outerHTML = '<g><g data-lit="fans">' + [83, 191, 299].map((y) => `<circle cx="397" cy="${y}" r="35" fill="none" stroke="currentColor" stroke-width="12" filter="url(#gl)"/><circle cx="397" cy="${y}" r="35" fill="none" stroke="currentColor" stroke-width="6"/><path d="M397 ${y}v-20M397 ${y}l17 10M397 ${y}l-17 10" stroke="#59616B" stroke-width="7" stroke-linecap="round"/>`).join('') + '</g></g>';
 { const b = document.querySelector('[data-lit=board]'), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); b.replaceWith(g); g.append(b); }
 { let p = 'M157.600 524h154v11h-154z'; for (let r = 0; r < 4; r++) for (let i = 0; i < 15; i++) if (!(r === 3 && i > 3 && i < 10)) p += `M${52 + i * 26.4} ${476 + r * 16}h22v11h-22z`; $('keys').setAttribute('d', p); }
-$('parts').append(...DEV.map((d) => { const b = h('button', { type: 'button', c: 'part', title: d.name, 'aria-label': d.name, onclick: () => { sel = d.id; draw(); } }); b.dataset.id = d.id; const [x, y, w, t] = d.box; b.style.cssText = `left:${x / 6.4}%;top:${y / 5.6}%;width:${w / 6.4}%;height:${t / 5.6}%`; return b; }));
+$('parts').append(...DEV.filter((d) => d.box).map((d) => { const b = h('button', { type: 'button', c: 'part', title: d.name, 'aria-label': d.name, onclick: () => { sel = d.id; draw(); } }); b.dataset.id = d.id; const [x, y, w, t] = d.box; b.style.cssText = `left:${x / 6.4}%;top:${y / 5.6}%;width:${w / 6.4}%;height:${t / 5.6}%`; return b; }));
 $('power').onclick = () => { S.on = !S.on; save(); };
 $('color').oninput = (e) => edit({ c: e.target.value.toUpperCase() });
 $('br').oninput = (e) => edit({ br: +e.target.value });
 $('copy').onclick = () => { edit({ ...look(sel) }, true); say('Auf alle Geräte übertragen.'); };
 $('again').onclick = () => act('rescan', '');
-refresh(); setInterval(refresh, 1500);
+refresh().then(programs).then(() => { const l = P.filter((p) => (p.running || p.auto) && !S.asked.includes(p.id)); if (l.length) ask(l); }); setInterval(refresh, 1500);
 </script>
 </body>
 </html>

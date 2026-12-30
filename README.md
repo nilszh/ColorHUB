@@ -1,11 +1,14 @@
 # ColorHUB
 
-Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.2.0 für Windows.
+Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.3.0 für Windows.
 
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
 - ASUS Mainboard (drei ARGB-Anschlüsse): wird gefunden, aber am Test-PC leuchtet dort nichts, vermutlich ist nichts angeschlossen.
-- Folgt: Arbeitsspeicher (braucht den Treiber PawnIO), Cherry-Tastatur, Lian Li.
+- Cherry MX 3.1: eigene Anbindung. Die Tastatur antwortet auf die Befehle, ob sie die Farbe richtig zeigt, muss Nils noch bestätigen.
+- USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
+  Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
+- Folgt: Corsair-Arbeitsspeicher (braucht den Treiber PawnIO), Lian-Li-Wasserkühlung (Pumpe, Lüfter, Licht).
 
 ## Bauen
 
@@ -25,6 +28,11 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen.
   Prozessors. Nie unter 30 %, ohne Temperatur 80 %, bei stehendem Lüfter 100 %, nach dem Beenden 60 %. Ein zweiter Prozess
   (`--guard`) stellt nach einem Absturz 70 % ein.
 - `src/Nzxt.cs` spricht den NZXT-Controller an. Zwischen zwei Befehlen muss eine Pause liegen, sonst verschluckt er sie.
+- `src/Hid.cs` öffnet USB-Geräte (für NZXT und Cherry).
+- `src/Cherry.cs` steuert die Cherry-Tastatur. Sie wird nur bei Änderungen beschrieben, weil sie die Einstellung vermutlich speichert.
+- `src/Programs.cs` erkennt andere Steuerprogramme (feste Liste), beendet sie und schaltet ihren Autostart aus und wieder ein. Für
+  Dienste und Aufgaben startet ColorHUB sich kurz mit Adminrechten (`--programs=`), Windows fragt dann nach. Was vorher an war,
+  steht in `programme.json`. Vorausgewählt ist nur, was ColorHUB ganz ersetzt (NZXT CAM).
 - `src/Store.cs` speichert Profile und Einstellungen in `%APPDATA%\ColorHUB`.
 - `src/Server.cs` liefert die Oberfläche `web/app.html`, nur an diesen PC.
 - `src/Window.cs` zeigt sie im eigenen Fenster (WebView2, übernommen aus AirDeck).
@@ -34,7 +42,6 @@ Quellenangabe dazu.
 
 ## Geplant
 
-- Andere Lichtprogramme erkennen (Idee von Nils, 30-12-2026): Beim Start prüfen, ob Programme wie NZXT CAM installiert sind, und
-  fragen, ob ColorHUB deren Autostart abschalten und sie beenden soll. Nur nach Zustimmung, je Programm einzeln und wieder umkehrbar.
-  Zu klären: L-Connect 3 steuert die Lian-Li-Wasserkühlung, Armoury Crate evtl. Lüfter. Bei solchen Programmen warnen und sie nicht
-  vorauswählen, solange ColorHUB ihre Aufgabe nicht übernimmt.
+- Corsair-Arbeitsspeicher: PawnIO nur nach Zustimmung von Nils installieren, dann den Detektor "Corsair DRAM" erlauben.
+- Lian Li HydroShift II LCD-S: Das direkte Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). L-Connect 3 muss dafür
+  beendet sein. Nur nach Zustimmung testen. Solange ColorHUB die Pumpe nicht regelt, L-Connect nicht beenden.

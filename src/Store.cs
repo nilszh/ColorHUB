@@ -12,6 +12,7 @@ class FanSet { public bool on = true; public string preset = "mittel"; }
 class Settings
 {
     public int prof; public bool on = true, all, locked;
+    public List<string> asked = new List<string>(); // Programme, nach denen nicht mehr gefragt wird
     public FanSet fan = new FanSet();
     public List<Profile> profs = new List<Profile>();
     public Dictionary<string, int> sizes = new Dictionary<string, int>(); // Zahl der LEDs je Anschluss, "board/Name"
@@ -20,7 +21,7 @@ class Settings
 // Einstellungen und Protokoll im Datenordner.
 static class Store
 {
-    public static readonly string[] Ids = { "board", "fans" };
+    public static readonly string[] Ids = { "board", "fans", "keys" };
     public static string Dir;
     static readonly object gate = new object();
     static Settings now;
@@ -56,9 +57,11 @@ static class Store
         {
             p.t = (p.t ?? "").Trim(); if (p.t == "") p.t = "Profil"; if (p.t.Length > 24) p.t = p.t.Substring(0, 24);
             var d = new Dictionary<string, Look>();
-            foreach (var id in Ids)
+            // Weitere Geräte aus OpenRGB heißen "x-name". Neue Geräte bekommen zuerst die Farbe des Mainboards.
+            var ids = Ids.Concat((p.d ?? d).Keys.Where(k => Regex.IsMatch(k, "^x-[a-z0-9-]{1,60}$")).Take(40)).ToList();
+            foreach (var id in ids)
             {
-                Look l; if (p.d == null || !p.d.TryGetValue(id, out l) || l == null) l = new Look();
+                Look l; if (p.d == null || !p.d.TryGetValue(id, out l) || l == null) l = d.ContainsKey("board") ? new Look { c = d["board"].c, br = d["board"].br, fx = d["board"].fx } : new Look();
                 if (!Regex.IsMatch(l.c ?? "", "^#[0-9a-fA-F]{6}$")) l.c = "#FFFFFF";
                 l.br = Math.Max(0, Math.Min(100, l.br));
                 if (l.fx != "atmen" && l.fx != "verlauf") l.fx = "fest";
@@ -66,6 +69,7 @@ static class Store
             }
             p.d = d;
         }
+        s.asked = (s.asked ?? new List<string>()).Where(x => x != null && x.Length < 40).Distinct().Take(40).ToList();
         if (s.fan == null) s.fan = new FanSet();
         if (s.fan.preset != "leise" && s.fan.preset != "kuehl") s.fan.preset = "mittel";
         s.prof = Math.Max(0, Math.Min(s.profs.Count - 1, s.prof));

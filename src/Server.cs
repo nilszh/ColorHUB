@@ -42,6 +42,12 @@ class Server
         if (path == "/api/save" && post) Store.Save(new JavaScriptSerializer().Deserialize<Settings>(Body(q)));
         else if (path == "/api/rescan" && post) Light.Rescan();
         else if (path == "/api/autostart" && post) Program.SetAutostart(Body(q) == "true");
+        else if (path == "/api/programs") return new { programs = Programs.List() };
+        else if ((path == "/api/programs/off" || path == "/api/programs/on") && post)
+        {
+            Programs.Switch(new JavaScriptSerializer().Deserialize<string[]>(Body(q)), path.EndsWith("off"));
+            return new { programs = Programs.List() };
+        }
         else if (path != "/api/state") throw new Exception("Unbekannter Aufruf");
         return new { settings = Store.Now, light = Light.State(), fans = Fans.State(), autostart = Program.Autostart(), version = Program.Version };
     }
