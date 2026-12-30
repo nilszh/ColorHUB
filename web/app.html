@@ -197,7 +197,7 @@ function why(id) {
     return e.leds ? '' : 'Verbunden, aber es sind keine LEDs eingetragen. Trag unter „Geräte“ ein, wie viele LEDs angeschlossen sind.';
   }
   if (!L.ready) return L.error || 'ColorHUB sucht gerade nach Geräten.';
-  if (id === 'fans' && L.cam) return 'Ein anderes Programm hält den Controller fest, sehr wahrscheinlich NZXT CAM. Beendest du CAM, regelt es auch deine Lüfter und Pumpe nicht mehr. Danach auf „Neu suchen“ klicken.';
+  if (id === 'fans' && L.cam) return 'Ein anderes Programm hält den Controller fest, sehr wahrscheinlich NZXT CAM. Beendest du CAM, regelt es auch das Tempo deiner Lüfter nicht mehr. Danach auf „Neu suchen“ klicken.';
   return 'Das Gerät wurde nicht gefunden.';
 }
 

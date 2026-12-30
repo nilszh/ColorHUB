@@ -2,7 +2,9 @@
 
 Steuert die Farben der Geräte im PC an einer Stelle. Prototyp 0.1.0 für Windows.
 
-- Geht: ASUS Mainboard (drei ARGB-Anschlüsse). Der NZXT-Controller ist eingebaut, aber noch nicht am Gerät geprüft.
+- Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
+  den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
+- ASUS Mainboard (drei ARGB-Anschlüsse): wird gefunden, aber am Test-PC leuchtet dort nichts, vermutlich ist nichts angeschlossen.
 - Folgt: Arbeitsspeicher (braucht den Treiber PawnIO), Cherry-Tastatur, Lian Li.
 
 ## Bauen
