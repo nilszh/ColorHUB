@@ -10,11 +10,11 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("ColorHUB")]
 [assembly: AssemblyProduct("ColorHUB")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 static class Program
 {
-    public const string Version = "0.1.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    public const string Version = "0.2.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     static bool test; public static bool Test { get { return test; } } static int port = 8775;
     static HubWindow window; static Control ui;
 
@@ -24,6 +24,8 @@ static class Program
         string dir = args.Where(a => a.StartsWith("--test=")).Select(a => a.Substring(7)).FirstOrDefault();
         test = dir != null; if (test) port = 8776;
         Store.Dir = test ? Path.GetFullPath(dir) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ColorHUB");
+        string watch = args.Where(a => a.StartsWith("--guard=")).Select(a => a.Substring(8)).FirstOrDefault();
+        if (watch != null) { Store.Dir = args.Where(a => a.StartsWith("--data=")).Select(a => a.Substring(7)).First(); Fans.Guard(int.Parse(watch)); return; }
         bool first;
         using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ColorHUB" + port, out first))
         {
@@ -34,11 +36,12 @@ static class Program
             catch (Exception e) { MessageBox.Show("ColorHUB kann nicht starten: " + e.Message, "ColorHUB", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
             Store.Log("ColorHUB " + Version + " gestartet");
             ui = new Control(); ui.CreateControl(); var h = ui.Handle;
-            Light.Start();
+            Light.Start(); Fans.Start();
+            SystemEvents.SessionEnding += delegate { Fans.Stop(); };
             SystemEvents.SessionSwitch += delegate(object s, SessionSwitchEventArgs e) { if (e.Reason == SessionSwitchReason.SessionLock) Light.SessionLocked = true; if (e.Reason == SessionSwitchReason.SessionUnlock) Light.SessionLocked = false; };
             var menu = new ContextMenuStrip();
             menu.Items.Add("Öffnen", null, delegate { Open(); });
-            menu.Items.Add("Licht an/aus", null, delegate { try { var s = Store.Now; Store.Save(new Settings { prof = s.prof, on = !s.on, all = s.all, locked = s.locked, profs = s.profs, sizes = s.sizes }); } catch (Exception e) { Store.Log(e.Message); } });
+            menu.Items.Add("Licht an/aus", null, delegate { try { var s = Store.Now; Store.Save(new Settings { prof = s.prof, on = !s.on, all = s.all, locked = s.locked, fan = s.fan, profs = s.profs, sizes = s.sizes }); } catch (Exception e) { Store.Log(e.Message); } });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Beenden", null, delegate { Application.Exit(); });
             using (var tray = new NotifyIcon { Icon = Symbol(SystemInformation.SmallIconSize), Text = "ColorHUB", ContextMenuStrip = menu, Visible = true })
@@ -49,7 +52,7 @@ static class Program
                 Application.Run();
                 wait.Unregister(null);
             }
-            Light.Stop(); web.Stop();
+            Fans.Stop(); Light.Stop(); web.Stop();
         }
     }
 

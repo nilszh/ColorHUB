@@ -8,9 +8,11 @@ using System.Web.Script.Serialization;
 
 class Look { public string c = "#FFFFFF"; public int br = 80; public string fx = "fest"; }
 class Profile { public string t = "Profil"; public Dictionary<string, Look> d = new Dictionary<string, Look>(); }
+class FanSet { public bool on = true; public string preset = "mittel"; }
 class Settings
 {
     public int prof; public bool on = true, all, locked;
+    public FanSet fan = new FanSet();
     public List<Profile> profs = new List<Profile>();
     public Dictionary<string, int> sizes = new Dictionary<string, int>(); // Zahl der LEDs je Anschluss, "board/Name"
 }
@@ -64,6 +66,8 @@ static class Store
             }
             p.d = d;
         }
+        if (s.fan == null) s.fan = new FanSet();
+        if (s.fan.preset != "leise" && s.fan.preset != "kuehl") s.fan.preset = "mittel";
         s.prof = Math.Max(0, Math.Min(s.profs.Count - 1, s.prof));
         s.sizes = (s.sizes ?? new Dictionary<string, int>()).Take(64).ToDictionary(x => x.Key, x => Math.Max(0, Math.Min(1000, x.Value)));
         return s;

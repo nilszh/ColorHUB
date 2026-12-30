@@ -1,6 +1,6 @@
 # ColorHUB
 
-Steuert die Farben der Geräte im PC an einer Stelle. Prototyp 0.1.0 für Windows.
+Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.2.0 für Windows.
 
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
@@ -21,6 +21,10 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen.
   Alle anderen Namen aus `setup/detectors.txt` sind gesperrt. Bei einer neuen OpenRGB-Version muss diese Liste neu erstellt
   werden, denn unbekannte Namen sind in OpenRGB sonst eingeschaltet.
 - `src/Rgb.cs` spricht das Netzwerkprotokoll von OpenRGB (Version 3).
+- `src/Fans.cs` regelt das Tempo der Lüfter: nach der Temperatur der Grafikkarte (NVML aus dem NVIDIA-Treiber) und der Last des
+  Prozessors. Nie unter 30 %, ohne Temperatur 80 %, bei stehendem Lüfter 100 %, nach dem Beenden 60 %. Ein zweiter Prozess
+  (`--guard`) stellt nach einem Absturz 70 % ein.
+- `src/Nzxt.cs` spricht den NZXT-Controller an. Zwischen zwei Befehlen muss eine Pause liegen, sonst verschluckt er sie.
 - `src/Store.cs` speichert Profile und Einstellungen in `%APPDATA%\ColorHUB`.
 - `src/Server.cs` liefert die Oberfläche `web/app.html`, nur an diesen PC.
 - `src/Window.cs` zeigt sie im eigenen Fenster (WebView2, übernommen aus AirDeck).

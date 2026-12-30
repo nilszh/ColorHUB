@@ -25,6 +25,9 @@ static class Light
     public static void Stop() { stop = true; if (thread != null) thread.Join(4000); Kill(); }
     public static void Rescan() { lock (gate) { ready = false; error = ""; } restart = true; }
 
+    // Fehlt das Gerät, obwohl die Suche fertig ist?
+    public static bool Missing(string id) { lock (gate) return ready && !found.ContainsKey(id); }
+
     static string Id(RgbDevice d) { return d.Name.IndexOf("NZXT", StringComparison.OrdinalIgnoreCase) >= 0 ? "fans" : d.Type == 0 ? "board" : null; }
 
     public static object State()

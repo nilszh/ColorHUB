@@ -43,7 +43,7 @@ class Server
         else if (path == "/api/rescan" && post) Light.Rescan();
         else if (path == "/api/autostart" && post) Program.SetAutostart(Body(q) == "true");
         else if (path != "/api/state") throw new Exception("Unbekannter Aufruf");
-        return new { settings = Store.Now, light = Light.State(), autostart = Program.Autostart(), version = Program.Version };
+        return new { settings = Store.Now, light = Light.State(), fans = Fans.State(), autostart = Program.Autostart(), version = Program.Version };
     }
 
     static string Body(HttpListenerRequest q)

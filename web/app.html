@@ -69,13 +69,13 @@ input[type=number],input[type=text]{height:44px;padding:0 12px;border:1px solid 
 dialog{width:min(420px,calc(100vw - 32px));padding:20px;border:1px solid #434A54;border-radius:20px;background:var(--pane);color:var(--text)}dialog::backdrop{background:#000B}dialog form{display:flex;flex-direction:column;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #msg{position:fixed;z-index:9;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 18px;border-radius:12px;background:var(--text);color:var(--ink);font-weight:600;width:max-content;max-width:calc(100vw - 32px)}
 @media (max-width:1080px){.work{grid-template-columns:minmax(0,1fr) 300px}}
-@media (max-width:860px){html,body,#app{height:auto}#app,.work{grid-template-columns:minmax(0,1fr)}main{overflow:visible}.side{padding:12px}#navs{flex-direction:row;gap:0}.to{gap:6px;padding:0 8px}.state,.ver{display:none}.insp{border-left:0;border-top:1px solid var(--line)}.top{padding:10px 8px;gap:0}.top .tab{padding:0 11px}.top .ico{width:40px}.page{padding:22px 16px}.line{flex-wrap:wrap}.line>.btn,.line>input{margin-left:auto}}
+@media (max-width:860px){html,body,#app{height:auto}#app,.work{grid-template-columns:minmax(0,1fr)}main{overflow:visible}.side{padding:12px}#navs{flex-direction:row;gap:0}.to{gap:6px;padding:0 8px}.state,.ver{display:none}#navs .to{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:52px;padding:0 2px;font-size:13px}.insp{border-left:0;border-top:1px solid var(--line)}.top{padding:10px 8px;gap:0}.top .tab{padding:0 11px}.top .ico{width:40px}.page{padding:22px 16px}.line{flex-wrap:wrap}.line>.btn,.line>input{margin-left:auto}}
 </style>
 </head>
 <body>
 <div id="app">
   <nav class="side" aria-label="Bereiche">
-    <div class="logo"><svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#1D2024"/><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M24 8a16 16 0 0 1 13.900 8" stroke="#F2C14E"/><path d="M40 25a16 16 0 0 1-8 13" stroke="#1E8A4C"/><path d="M23 40a16 16 0 0 1-13-8" stroke="#2F62C9"/><path d="M8 23a16 16 0 0 1 7-12" stroke="#7350BD"/></g><circle cx="24" cy="24" r="6" fill="#F4F5F6"/></svg><span>ColorHUB</span></div>
+    <div class="logo"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#1D2024"/><g fill="none" stroke-width="5" stroke-linecap="round"><circle cx="24" cy="24" r="20" pathLength="360" stroke-dasharray="96 264" stroke="#FF3B3B" transform="rotate(-78 24 24)"/><circle cx="24" cy="24" r="20" pathLength="360" stroke-dasharray="96 264" stroke="#2BD46A" transform="rotate(42 24 24)"/><circle cx="24" cy="24" r="20" pathLength="360" stroke-dasharray="96 264" stroke="#3B82FF" transform="rotate(162 24 24)"/></g><g fill="#F4F5F6" transform="translate(24 24)"><path d="M-2-1C-6-6-5-14 3-14.500 9-14.500 9.500-9.500 5.500-8.500 2.500-7.500 1.500-4 2.500-1z" transform="rotate(0)"/><path d="M-2-1C-6-6-5-14 3-14.500 9-14.500 9.500-9.500 5.500-8.500 2.500-7.500 1.500-4 2.500-1z" transform="rotate(90)"/><path d="M-2-1C-6-6-5-14 3-14.500 9-14.500 9.500-9.500 5.500-8.500 2.500-7.500 1.500-4 2.500-1z" transform="rotate(180)"/><path d="M-2-1C-6-6-5-14 3-14.500 9-14.500 9.500-9.500 5.500-8.500 2.500-7.500 1.500-4 2.500-1z" transform="rotate(270)"/><circle r="4"/><circle r="1.800" fill="#1D2024"/></g></svg><span>ColorHUB</span></div>
     <div id="navs"></div>
     <div class="state" role="status"><div><span class="dot" id="dot"></span><b id="stTitle">Verbinde …</b></div><span id="stText"></span></div>
     <button class="btn" id="power" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9M6.500 6.500a8 8 0 1 0 11 0"/></svg><span></span></button>
@@ -121,6 +121,7 @@ dialog{width:min(420px,calc(100vw - 32px));padding:20px;border:1px solid #434A54
       </div>
     </section>
     <section id="devices" class="page" hidden></section>
+    <section id="fans2" class="page" hidden></section>
     <section id="settings" class="page" hidden></section>
   </main>
 </div>
@@ -154,8 +155,8 @@ const DEV = [
 ];
 const LIVE = DEV.filter((d) => d.live);
 const SW = [['Gold', '#FFB000'], ['Rot', '#FF2D2D'], ['Pink', '#FF3DA5'], ['Violett', '#8A4DFF'], ['Blau', '#2F6BFF'], ['Türkis', '#00D5E0'], ['Grün', '#22D364'], ['Weiß', '#FFFFFF']];
-const NAV = [['colors', 'Farben', 'M12 3s-6 6.500-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11M9 14a3 3 0 0 0 3 3'], ['devices', 'Geräte', 'M4 4h16v12H4zM9 20h6M12 16v4'], ['settings', 'Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']];
-let S = null, L = { ready: false, devices: {}, error: '' }, auto = false, version = '', page = 'colors', sel = 'board', lost = false;
+const NAV = [['colors', 'Farben', 'M12 3s-6 6.500-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11M9 14a3 3 0 0 0 3 3'], ['devices', 'Geräte', 'M4 4h16v12H4zM9 20h6M12 16v4'], ['fans2', 'Lüfter', 'M12 12c0-4 1-8 4-8s3 5-4 8c4 0 8 1 8 4s-5 3-8-4c0 4-1 8-4 8s-3-5 4-8c-4 0-8-1-8-4s5-3 8 4'], ['settings', 'Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']];
+let S = null, L = { ready: false, devices: {}, error: '' }, F = { state: 'start', rpm: [] }, auto = false, version = '', page = 'colors', sel = 'board', lost = false;
 
 let msgTimer;
 function say(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('msg').hidden = true; }, 4000); }
@@ -172,7 +173,7 @@ async function push() {
   try { await api('save', S); lost = false; } catch (e) { say(e.message); }
   setTimeout(() => { sending = false; push(); }, 80);
 }
-function take(j) { L = j.light; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
+function take(j) { L = j.light; F = j.fans; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
 async function refresh() {
   try { const j = await api('state'); lost = false; take(j); } catch { lost = true; }
   if (S) draw();
@@ -197,7 +198,7 @@ function why(id) {
     return e.leds ? '' : 'Verbunden, aber es sind keine LEDs eingetragen. Trag unter „Geräte“ ein, wie viele LEDs angeschlossen sind.';
   }
   if (!L.ready) return L.error || 'ColorHUB sucht gerade nach Geräten.';
-  if (id === 'fans' && L.cam) return 'Ein anderes Programm hält den Controller fest, sehr wahrscheinlich NZXT CAM. Beendest du CAM, regelt es auch das Tempo deiner Lüfter nicht mehr. Danach auf „Neu suchen“ klicken.';
+  if (id === 'fans' && L.cam) return 'Ein anderes Programm hält den Controller fest, sehr wahrscheinlich NZXT CAM. Beende CAM und klick dann auf „Neu suchen“. ColorHUB regelt dann auch das Tempo der Lüfter.';
   return 'Das Gerät wurde nicht gefunden.';
 }
 
@@ -206,11 +207,11 @@ function draw() {
   $('navs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', b.dataset.p === page ? 'page' : 'false'));
   for (const [k] of NAV) $(k).hidden = k !== page;
   const n = Object.keys(L.devices).length, lit = S.on ? LIVE.filter((d) => isLive(d.id) && L.devices[d.id].leds && look(d.id).br > 0).length : 0;
-  $('dot').className = 'dot ' + (lost || L.error ? 'bad' : L.ready ? 'ok' : '');
-  $('stTitle').textContent = lost ? 'ColorHUB antwortet nicht' : L.error ? 'OpenRGB läuft nicht' : L.ready ? n + (n === 1 ? ' Gerät verbunden' : ' Geräte verbunden') : 'Suche Geräte …';
+  $('dot').className = 'dot ' + (lost || L.error || F.state === 'alarm' ? 'bad' : L.ready ? 'ok' : '');
+  $('stTitle').textContent = lost ? 'ColorHUB antwortet nicht' : F.state === 'alarm' ? 'Ein Lüfter steht still' : L.error ? 'OpenRGB läuft nicht' : L.ready ? n + (n === 1 ? ' Gerät verbunden' : ' Geräte verbunden') : 'Suche Geräte …';
   $('stText').textContent = !S.on ? 'Licht ist aus' : S.profs[S.prof].t + ': ' + (lit === 1 ? '1 Gerät leuchtet' : lit + ' Geräte leuchten');
   $('power').className = 'btn' + (S.on ? '' : ' pri'); $('power').lastElementChild.textContent = S.on ? 'Licht ausschalten' : 'Licht einschalten';
-  if (page === 'colors') drawColors(); else if (page === 'devices') drawDevices(); else drawSettings();
+  if (page === 'colors') drawColors(); else if (page === 'devices') drawDevices(); else if (page === 'fans2') drawFans(); else drawSettings();
 }
 // Neu zeichnen nur, wenn sich etwas geändert hat. So bleiben Fokus und Eingaben erhalten.
 const seen = new Map();
@@ -250,6 +251,18 @@ function drawDevices() {
       h('h2', {}, 'Anschlüsse: ' + d.name), h('p', { c: 'dim' }, 'Wie viele LEDs an einem Anschluss hängen, erkennt das Mainboard nicht. 0 heißt: nichts angeschlossen.'),
       h('div', { c: 'card' }, L.devices[d.id].zones.map((z) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, z.name), h('p', {}, z.fix ? z.leds + (z.leds === 1 ? ' LED, fest verbaut' : ' LEDs, fest verbaut') : 'Höchstens ' + z.max)),
         !z.fix && h('input', { type: 'number', min: 0, max: z.max, value: S.sizes[d.id + '/' + z.name] ?? z.leds, 'aria-label': 'LEDs an ' + z.name, onchange: (e) => { const v = Math.max(0, Math.min(z.max, Math.round(+e.target.value) || 0)); e.target.value = v; S.sizes[d.id + '/' + z.name] = v; save(); } }))))]).flat()));
+}
+const PRE = { leise: 'Reagiert später, dafür ruhiger.', mittel: 'Dieselbe Kurve, die du in NZXT CAM hattest.', kuehl: 'Reagiert früher und läuft schneller.' };
+const FAN = { start: 'Verbinde mit dem Controller …', aus: 'ColorHUB regelt das Tempo gerade nicht. Das kann jetzt NZXT CAM übernehmen.', belegt: 'NZXT CAM hält den Controller fest. Beende CAM, dann übernimmt ColorHUB von selbst.' };
+function drawFans() {
+  if (!fresh('fans', [F, S.fan])) return;
+  const on = S.fan.on, live = F.rpm.length > 0, note = !on && F.state !== 'aus' && F.state !== 'belegt' ? 'Die Lüfter gehen auf ein sicheres festes Tempo …' : FAN[F.state] || F.text;
+  keepFocus($('fans2'), () => $('fans2').replaceChildren(...[h('h1', {}, 'Lüfter'), h('p', { c: 'dim' }, 'Das Tempo der Lüfter am NZXT-Controller.'),
+    h('div', { c: 'card' }, h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Tempo regeln'), h('p', {}, 'Nach der Temperatur der Grafikkarte. Hat der Prozessor viel zu tun, laufen sie ebenfalls schneller.')), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': 'Tempo regeln', onclick: () => { S.fan.on = !S.fan.on; save(); } }, h('span'))),
+      on && h('div', { c: 'line', style: 'flex-wrap:wrap' }, h('div', { c: 't' }, h('b', {}, 'Verhalten'), h('p', {}, PRE[S.fan.preset])), h('div', { c: 'seg', role: 'group', 'aria-label': 'Verhalten' }, [['leise', 'Leise'], ['mittel', 'Ausgewogen'], ['kuehl', 'Kühl']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(S.fan.preset === k), onclick: () => { S.fan.preset = k; save(); } }, t))))),
+    note && h('p', { c: 'note', role: F.state === 'alarm' ? 'alert' : null, style: 'margin-bottom:24px' }, note),
+    live && h('div', { c: 'card' }, F.rpm.map((r, i) => F.used[i] && h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Anschluss ' + (i + 1)), h('p', {}, F.duty[i] + ' %')), h('b', {}, r.toLocaleString('de-DE') + ' U/min')))),
+    live && h('p', { c: 'dim' }, (F.temp == null ? 'Grafikkarte: keine Temperatur' : 'Grafikkarte: ' + F.temp + ' °C') + ', Prozessor: ' + F.load + ' % Last')].filter(Boolean)));
 }
 function drawSettings() {
   if (!fresh('settings', [auto, S.locked])) return;
