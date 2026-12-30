@@ -9,7 +9,7 @@ Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. 
 - USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
   Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
 - Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): am Gerät geprüft, Farben von Nils bestätigt (30-12-2026).
-  Braucht den Treiber PawnIO und einmal "Einrichten" unter "Geräte".
+  Braucht den Treiber PawnIO und einmal "Einrichten" unter "Geräte" (am 30-12-2026 auf dem PC von Nils geklappt, PawnIO war schon da).
 - Lian Li HydroShift II LCD-S: bleibt bei L-Connect 3, ColorHUB fasst sie nicht an (Entscheidung von Nils, 30-12-2026).
 
 ## Bauen
