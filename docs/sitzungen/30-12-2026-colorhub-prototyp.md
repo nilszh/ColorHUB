@@ -3,7 +3,7 @@
 ## Thema
 
 Eine einzige Windows-App soll die Farben der PC-Geräte steuern und die Programme der Hersteller ersetzen, im Aussehen wie AirDeck.
-Stand am Ende: Version 0.6.0. Licht für NZXT-Lüfter, Corsair-Arbeitsspeicher und Cherry-Tastatur, dazu das Tempo der NZXT-Lüfter.
+Stand am Ende: Version 0.6.0, gesichert im privaten Repo `nilszh/ColorHUB`. Licht für NZXT-Lüfter, Corsair-Arbeitsspeicher und Cherry-Tastatur, dazu das Tempo der NZXT-Lüfter.
 
 ## Probleme, Ursachen, Lösungen
 
@@ -41,7 +41,6 @@ Stand am Ende: Version 0.6.0. Licht für NZXT-Lüfter, Corsair-Arbeitsspeicher u
 
 ## Offen
 
-- Kein GitHub-Repo, alles liegt nur auf diesem PC.
 - Installer für einen richtigen Release, der PawnIO mitbringt (der Entwickler erlaubt das für den unveränderten Installer).
 
 ## Commits
