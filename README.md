@@ -1,6 +1,6 @@
 # ColorHUB
 
-Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.5.0 für Windows.
+Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.6.0 für Windows.
 
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
@@ -10,7 +10,7 @@ Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. 
   Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
 - Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): am Gerät geprüft, Farben von Nils bestätigt (30-12-2026).
   Braucht den Treiber PawnIO und einmal "Einrichten" unter "Geräte".
-- Lian Li HydroShift II LCD-S: Pumpensteuerung gebaut, aber nur mit einem simulierten Gerät getestet. Ab Werk aus. Licht und Display fehlen.
+- Lian Li HydroShift II LCD-S: bleibt bei L-Connect 3, ColorHUB fasst sie nicht an (Entscheidung von Nils, 30-12-2026).
 
 ## Bauen
 
@@ -34,9 +34,6 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen.
   Hilfsprozess (`--ram`) mit Adminrechten. "Einrichten" installiert bei Bedarf PawnIO, legt den Hilfsprozess geschützt unter
   `C:\Program Files\ColorHUB` ab und trägt die Aufgabe "ColorHUB RAM" ein. Er endet mit ColorHUB. Nach einer Änderung an `Ram.cs`
   oder einer neuen OpenRGB-Version neu einrichten, die Kopie aktualisiert sich nicht von selbst.
-- `src/Lian.cs` regelt die Pumpe nach Prozessorlast und Temperatur der Grafikkarte (1800 bis 3200 U/min, ohne Temperatur mindestens 2800).
-  Sendet nur, wenn L-Connect nicht läuft, und hört nach der ersten fehlenden Antwort ganz auf. Ohne Vorgaben regelt die Kühlung nach
-  etwa 10 Sekunden selbst. Im Testbetrieb (`--test`) wird immer ein simuliertes Gerät benutzt.
 - `src/Hid.cs` öffnet USB-Geräte (für NZXT und Cherry).
 - `src/Cherry.cs` steuert die Cherry-Tastatur. Sie wird nur bei Änderungen beschrieben, weil sie die Einstellung vermutlich speichert.
 - `src/Programs.cs` erkennt andere Steuerprogramme (feste Liste), beendet sie und schaltet ihren Autostart aus und wieder ein. Für
@@ -53,7 +50,5 @@ Quellenangabe dazu. Der offizielle PawnIO-Installer darf laut Entwickler unverä
 ## Geplant
 
 - Richtiger Release: ein Installer, der PawnIO mitbringt, damit niemand etwas gesondert herunterladen muss (Wunsch von Nils).
-- Lian Li HydroShift II LCD-S: Das direkte Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). L-Connect 3 muss dafür
-  beendet sein. Nur nach Zustimmung testen. Solange ColorHUB die Pumpe nicht regelt, L-Connect nicht beenden.
-  Ausgelesen am 30-12-2026 ohne L-Connect (WinUSB, nur die Abfragen 0x0A und 0xFA, kein Hänger): Firmware lianlih2s_0001_0027, Pumpe
-  1702 bis 1709 U/min aus eigener Regelung, Wassertemperatur und drei Lüfter melden 0, Byte 8 der Antwort ist 0x0B.
+- Lian Li HydroShift II LCD-S: vorerst nicht. Das Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). Eine nur
+  simuliert getestete Pumpensteuerung steht in Commit d1b6025, sie lief nie an der echten Pumpe.
