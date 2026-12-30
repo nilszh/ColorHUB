@@ -10,13 +10,13 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("ColorHUB")]
 [assembly: AssemblyProduct("ColorHUB")]
-[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.5.0.0")]
 
 static class Program
 {
-    public const string Version = "0.4.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    public const string Version = "0.5.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     static bool test; public static bool Test { get { return test; } } static int port = 8775;
-    static HubWindow window; static Control ui;
+    static HubWindow window; static Control ui; static NotifyIcon icon;
 
     [STAThread]
     static void Main(string[] args)
@@ -41,27 +41,34 @@ static class Program
             catch (Exception e) { MessageBox.Show("ColorHUB kann nicht starten: " + e.Message, "ColorHUB", MessageBoxButtons.OK, MessageBoxIcon.Error); return; }
             Store.Log("ColorHUB " + Version + " gestartet");
             ui = new Control(); ui.CreateControl(); var h = ui.Handle;
-            Light.Start(); Fans.Start(); Cherry.Start(); Ram.Start();
+            Light.Start(); Fans.Start(); Cherry.Start(); Ram.Start(); Lian.Start();
             SystemEvents.SessionEnding += delegate { Fans.Stop(); };
             SystemEvents.SessionSwitch += delegate(object s, SessionSwitchEventArgs e) { if (e.Reason == SessionSwitchReason.SessionLock) Light.SessionLocked = true; if (e.Reason == SessionSwitchReason.SessionUnlock) Light.SessionLocked = false; };
             var menu = new ContextMenuStrip();
             menu.Items.Add("Öffnen", null, delegate { Open(); });
-            menu.Items.Add("Licht an/aus", null, delegate { try { var s = Store.Now; Store.Save(new Settings { prof = s.prof, on = !s.on, all = s.all, locked = s.locked, fan = s.fan, asked = s.asked, profs = s.profs, sizes = s.sizes }); } catch (Exception e) { Store.Log(e.Message); } });
+            menu.Items.Add("Licht an/aus", null, delegate { try { var s = Store.Now; Store.Save(new Settings { prof = s.prof, on = !s.on, all = s.all, locked = s.locked, fan = s.fan, pump = s.pump, asked = s.asked, profs = s.profs, sizes = s.sizes }); } catch (Exception e) { Store.Log(e.Message); } });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Beenden", null, delegate { Application.Exit(); });
             using (var tray = new NotifyIcon { Icon = Symbol(SystemInformation.SmallIconSize), Text = "ColorHUB", ContextMenuStrip = menu, Visible = true })
             {
+                icon = tray; tray.BalloonTipClicked += delegate { Open(); };
                 tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
                 var wait = ThreadPool.RegisterWaitForSingleObject(show, delegate { ui.BeginInvoke((Action)Open); }, null, -1, false);
                 if (!args.Contains("--hidden")) Open();
                 Application.Run();
-                wait.Unregister(null);
+                icon = null; wait.Unregister(null);
             }
-            Fans.Stop(); Cherry.Stop(); Ram.Stop(); Light.Stop(); web.Stop();
+            Lian.Stop(); Fans.Stop(); Cherry.Stop(); Ram.Stop(); Light.Stop(); web.Stop();
         }
     }
 
     public static Icon Symbol(Size s) { return new Icon(typeof(Program).Assembly.GetManifestResourceStream("icon.ico"), s); }
+
+    // Meldung von Windows, damit ein Alarm auch bei geschlossenem Fenster auffällt
+    public static void Warn(string text)
+    {
+        try { ui.BeginInvoke((Action)delegate { if (icon != null) icon.ShowBalloonTip(30000, "ColorHUB", text, ToolTipIcon.Warning); }); } catch (Exception e) { Store.Log("Meldung: " + e.Message); }
+    }
 
     static void Open()
     {

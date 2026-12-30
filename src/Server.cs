@@ -50,7 +50,7 @@ class Server
             return new { programs = Programs.List() };
         }
         else if (path != "/api/state") throw new Exception("Unbekannter Aufruf");
-        return new { settings = Store.Now, light = Light.State(), fans = Fans.State(), autostart = Program.Autostart(), version = Program.Version };
+        return new { settings = Store.Now, light = Light.State(), fans = Fans.State(), pump = Lian.State(), autostart = Program.Autostart(), version = Program.Version };
     }
 
     static string Body(HttpListenerRequest q)

@@ -26,6 +26,7 @@ static class Fans
     static void Say(string s, string t)
     {
         lock (gate) { if (s == state && t == text) return; state = s; text = t; if (s != "ok" && s != "alarm") { rpm = duty = new int[0]; used = new bool[0]; } }
+        if (s == "alarm") Program.Warn(t);
         Store.Log("Lüfter: " + s + (t == "" ? "" : ", " + t));
     }
 
@@ -60,15 +61,15 @@ static class Fans
     {
         n.Prepare();
         Watch();
-        int now = 0, still = 0, wrong = 0; bool asked = false; long lower = 0, sent = -99999; double avg = 0;
-        var clock = Stopwatch.StartNew(); Cpu();
+        int now = 0, still = 0, wrong = 0; bool asked = false; long lower = 0, sent = -99999; var cpu = new CpuLoad();
+        var clock = Stopwatch.StartNew();
         try
         {
             while (!stop && Store.Now.fan.on)
             {
                 if (n.Age > 5) throw new IOException("Der NZXT-Controller meldet sich nicht mehr.");
                 long t = clock.ElapsedMilliseconds;
-                int? gpu = Nvml.Temp(); avg += (Cpu() - avg) * .1; // geglättet über etwa 10 Sekunden
+                int? gpu = Nvml.Temp(); cpu.Sample(); double avg = cpu.Average;
                 int want = gpu == null ? NoTemp : Math.Max(Curve(Store.Now.fan.preset, gpu.Value), Floor(avg));
                 int[] r = n.Rpm, d = n.Duty; bool[] u = n.Used;
                 still = Enumerable.Range(0, Nzxt.Count).Any(i => u[i] && r[i] == 0) ? still + 1 : 0;
@@ -122,9 +123,16 @@ static class Fans
         }
     }
 
+}
+
+// Last des Prozessors, geglättet über etwa 10 Abfragen
+class CpuLoad
+{
     [DllImport("kernel32")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
-    static long idle0, all0;
-    static double Cpu()
+    long idle0, all0; public double Average;
+    public CpuLoad() { Now(); }
+    public void Sample() { Average += (Now() - Average) * .1; }
+    double Now()
     {
         long i, k, u; if (!GetSystemTimes(out i, out k, out u)) return 100;
         long all = k + u, a = all - all0, d = i - idle0; all0 = all; idle0 = i;
@@ -140,7 +148,9 @@ static class Nvml
     [DllImport("nvml")] static extern int nvmlDeviceGetTemperature(IntPtr d, int sensor, out uint t);
     static IntPtr dev; static bool told;
 
-    public static int? Temp()
+    static readonly object gate = new object();
+    public static int? Temp() { lock (gate) return Ask(); }
+    static int? Ask()
     {
         try
         {

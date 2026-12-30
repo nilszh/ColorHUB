@@ -151,15 +151,15 @@ const DEV = [
   { id: 'fans', live: true, name: 'NZXT Lüfter', how: 'RGB & Fan Controller', box: [346, 34, 102, 318] },
   { id: 'ram', live: true, name: 'Corsair Arbeitsspeicher', how: 'Dominator Titanium DDR5', box: [234, 64, 58, 144] },
   { id: 'keys', live: true, name: 'Cherry Tastatur', how: 'MX 3.1', box: [32, 458, 432, 96] },
-  { id: 'pump', name: 'Lian Li Wasserkühlung', how: 'HydroShift II LCD-S, über L-Connect oder eine eigene Anbindung.', st: 'Folgt', box: [110, 84, 100, 100] },
+  { id: 'pump', name: 'Lian Li Wasserkühlung', how: 'HydroShift II LCD-S. Die Pumpe steuerst du unter „Kühlung“, das Licht noch nicht.', st: 'Nur Pumpe', box: [110, 84, 100, 100] },
   { id: 'gpu', name: 'Gigabyte Grafikkarte', how: 'RTX 4080 SUPER, diese Variante fehlt in OpenRGB 1.1.', st: 'Offen', box: [92, 234, 244, 60] },
   { id: 'mouse', name: 'Logitech PRO X 2', how: 'Maus. Eine steuerbare Beleuchtung ist nicht bekannt.', st: 'Ohne Licht', box: [500, 456, 68, 98] },
   { id: 'head', name: 'Logitech A50 X', how: 'Headset. Eine steuerbare Beleuchtung ist nicht bekannt.', st: 'Ohne Licht', box: [486, 290, 124, 136] }
 ];
 let LIVE = DEV.filter((d) => d.live);
 const SW = [['Gold', '#FFB000'], ['Rot', '#FF2D2D'], ['Pink', '#FF3DA5'], ['Violett', '#8A4DFF'], ['Blau', '#2F6BFF'], ['Türkis', '#00D5E0'], ['Grün', '#22D364'], ['Weiß', '#FFFFFF']];
-const NAV = [['colors', 'Farben', 'M12 3s-6 6.500-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11M9 14a3 3 0 0 0 3 3'], ['devices', 'Geräte', 'M4 4h16v12H4zM9 20h6M12 16v4'], ['fans2', 'Lüfter', 'M12 12c0-4 1-8 4-8s3 5-4 8c4 0 8 1 8 4s-5 3-8-4c0 4-1 8-4 8s-3-5 4-8c-4 0-8-1-8-4s5-3 8 4'], ['settings', 'Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']];
-let S = null, L = { ready: false, devices: {}, error: '' }, F = { state: 'start', rpm: [] }, auto = false, version = '', page = 'colors', sel = 'board', lost = false;
+const NAV = [['colors', 'Farben', 'M12 3s-6 6.500-6 11a6 6 0 0 0 12 0c0-4.500-6-11-6-11M9 14a3 3 0 0 0 3 3'], ['devices', 'Geräte', 'M4 4h16v12H4zM9 20h6M12 16v4'], ['fans2', 'Kühlung', 'M12 12c0-4 1-8 4-8s3 5-4 8c4 0 8 1 8 4s-5 3-8-4c0 4-1 8-4 8s-3-5 4-8c-4 0-8-1-8-4s5-3 8 4'], ['settings', 'Einstellungen', 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']];
+let S = null, L = { ready: false, devices: {}, error: '' }, F = { state: 'start', rpm: [] }, U = { state: 'aus', rpm: 0 }, auto = false, version = '', page = 'colors', sel = 'board', lost = false;
 
 let msgTimer;
 function say(t) { $('msg').textContent = t; $('msg').hidden = false; clearTimeout(msgTimer); msgTimer = setTimeout(() => { $('msg').hidden = true; }, 4000); }
@@ -182,7 +182,7 @@ function extras() {
   for (const [id, d] of Object.entries(L.devices)) if (id.startsWith('x-') && !DEV.some((x) => x.id === id)) DEV.push({ id, live: true, name: d.name, how: 'Über OpenRGB erkannt' });
   LIVE = DEV.filter((d) => d.live); if (!DEV.some((d) => d.id === sel)) sel = 'board';
 }
-function take(j) { L = j.light; if (L.keys) L.devices.keys = { name: 'Cherry MX 3.1', leds: 1, zones: [] }; if (L.ram.count) L.devices.ram = { name: L.ram.name, leds: L.ram.leds, zones: [] }; extras(); F = j.fans; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
+function take(j) { L = j.light; if (L.keys) L.devices.keys = { name: 'Cherry MX 3.1', leds: 1, zones: [] }; if (L.ram.count) L.devices.ram = { name: L.ram.name, leds: L.ram.leds, zones: [] }; extras(); F = j.fans; U = j.pump; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
 async function refresh() {
   try { const j = await api('state'); lost = false; take(j); } catch { lost = true; }
   if (S) draw();
@@ -218,8 +218,8 @@ function draw() {
   $('navs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', b.dataset.p === page ? 'page' : 'false'));
   for (const [k] of NAV) $(k).hidden = k !== page;
   const n = Object.keys(L.devices).length, lit = S.on ? LIVE.filter((d) => isLive(d.id) && L.devices[d.id].leds && look(d.id).br > 0).length : 0;
-  $('dot').className = 'dot ' + (lost || L.error || F.state === 'alarm' ? 'bad' : L.ready ? 'ok' : '');
-  $('stTitle').textContent = lost ? 'ColorHUB antwortet nicht' : F.state === 'alarm' ? 'Ein Lüfter steht still' : L.error ? 'OpenRGB läuft nicht' : L.ready ? n + (n === 1 ? ' Gerät verbunden' : ' Geräte verbunden') : 'Suche Geräte …';
+  $('dot').className = 'dot ' + (lost || L.error || F.state === 'alarm' || U.state === 'alarm' || U.state === 'haengt' ? 'bad' : L.ready ? 'ok' : '');
+  $('stTitle').textContent = lost ? 'ColorHUB antwortet nicht' : U.state === 'alarm' || U.state === 'haengt' ? 'Problem mit der Pumpe' : F.state === 'alarm' ? 'Ein Lüfter steht still' : L.error ? 'OpenRGB läuft nicht' : L.ready ? n + (n === 1 ? ' Gerät verbunden' : ' Geräte verbunden') : 'Suche Geräte …';
   $('stText').textContent = !S.on ? 'Licht ist aus' : S.profs[S.prof].t + ': ' + (lit === 1 ? '1 Gerät leuchtet' : lit + ' Geräte leuchten');
   $('power').className = 'btn' + (S.on ? '' : ' pri'); $('power').lastElementChild.textContent = S.on ? 'Licht ausschalten' : 'Licht einschalten';
   if (page === 'colors') drawColors(); else if (page === 'devices') drawDevices(); else if (page === 'fans2') drawFans(); else drawSettings();
@@ -266,16 +266,33 @@ function drawDevices() {
         !z.fix && h('input', { type: 'number', min: 0, max: z.max, value: S.sizes[d.id + '/' + z.name] ?? z.leds, 'aria-label': 'LEDs an ' + z.name, onchange: (e) => { const v = Math.max(0, Math.min(z.max, Math.round(+e.target.value) || 0)); e.target.value = v; S.sizes[d.id + '/' + z.name] = v; save(); } }))))]).flat()));
 }
 const PRE = { leise: 'Reagiert später, dafür ruhiger.', mittel: 'Dieselbe Kurve, die du in NZXT CAM hattest.', kuehl: 'Reagiert früher und läuft schneller.' };
+const PUMP = { lconnect: 'L-Connect 3 läuft noch und steuert die Pumpe. Beende es, dann übernimmt ColorHUB von selbst.', warten: 'ColorHUB wartet kurz, bevor es die Pumpe übernimmt.', haengt: 'Die Kühlung antwortet nicht. ColorHUB sendet ihr nichts mehr. Fahr den PC herunter, schalte das Netzteil etwa 15 Sekunden aus und starte dann neu.', alarm: 'Die Pumpe dreht zu langsam oder steht. Speichere deine Arbeit und fahr den PC herunter.' };
 const FAN = { start: 'Verbinde mit dem Controller …', aus: 'ColorHUB regelt das Tempo gerade nicht. Das kann jetzt NZXT CAM übernehmen.', belegt: 'NZXT CAM hält den Controller fest. Beende CAM, dann übernimmt ColorHUB von selbst.' };
+function pump() {
+  const on = S.pump.on, bad = U.state === 'haengt' || U.state === 'alarm', note = on && (PUMP[U.state] || U.text);
+  return [h('h2', { style: 'margin:32px 0 14px' }, 'Pumpe'),
+    h('div', { c: 'card' }, h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Pumpe regeln'), h('p', {}, 'Nach der Last des Prozessors und der Temperatur der Grafikkarte. Bei „Aus“ regelt sich die Kühlung selbst.')), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': 'Pumpe regeln', onclick: () => { if (on) { S.pump.on = false; save(); } else askPump(); } }, h('span'))),
+      on && U.rpm > 0 && h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'HydroShift II LCD-S'), h('p', {}, 'Ziel ' + U.target.toLocaleString('de-DE') + ' U/min')), h('b', {}, U.rpm.toLocaleString('de-DE') + ' U/min'))),
+    note && h('p', { c: 'note', role: bad ? 'alert' : null }, note)];
+}
+function askPump() {
+  $('dlg').replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); $('dlg').close(); S.pump.on = true; save(); } }, h('h2', {}, 'Pumpe mit ColorHUB regeln?'),
+    h('p', { c: 'dim' }, 'L-Connect 3 muss dafür beendet sein. Das Display zeigt dann nichts Neues mehr an.'),
+    h('p', { c: 'note' }, 'Noch nicht an der echten Pumpe getestet. In seltenen Fällen kann sich die Kühlung aufhängen. Dann hilft nur: PC herunterfahren und das Netzteil etwa 15 Sekunden ausschalten.'),
+    h('div', { c: 'two' }, h('button', { type: 'button', c: 'btn', autofocus: true, onclick: () => $('dlg').close() }, 'Abbrechen'), h('button', { c: 'btn pri' }, 'Einschalten'))));
+  $('dlg').showModal();
+}
 function drawFans() {
-  if (!fresh('fans', [F, S.fan])) return;
+  if (!fresh('fans', [F, S.fan, U, S.pump])) return;
   const on = S.fan.on, live = F.rpm.length > 0, note = !on && F.state !== 'aus' && F.state !== 'belegt' ? 'Die Lüfter gehen auf ein sicheres festes Tempo …' : FAN[F.state] || F.text;
-  keepFocus($('fans2'), () => $('fans2').replaceChildren(...[h('h1', {}, 'Lüfter'), h('p', { c: 'dim' }, 'Das Tempo der Lüfter am NZXT-Controller.'),
-    h('div', { c: 'card' }, h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Tempo regeln'), h('p', {}, 'Nach der Temperatur der Grafikkarte. Hat der Prozessor viel zu tun, laufen sie ebenfalls schneller.')), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': 'Tempo regeln', onclick: () => { S.fan.on = !S.fan.on; save(); } }, h('span'))),
+  keepFocus($('fans2'), () => $('fans2').replaceChildren(...[h('h1', {}, 'Kühlung'), h('p', { c: 'dim' }, 'Das Tempo der Lüfter am NZXT-Controller und der Pumpe.'),
+    h('h2', { style: 'margin-bottom:14px' }, 'Lüfter'),
+    h('div', { c: 'card' }, h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Lüfter regeln'), h('p', {}, 'Nach der Temperatur der Grafikkarte. Hat der Prozessor viel zu tun, laufen sie ebenfalls schneller.')), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': 'Lüfter regeln', onclick: () => { S.fan.on = !S.fan.on; save(); } }, h('span'))),
       on && h('div', { c: 'line', style: 'flex-wrap:wrap' }, h('div', { c: 't' }, h('b', {}, 'Verhalten'), h('p', {}, PRE[S.fan.preset])), h('div', { c: 'seg', role: 'group', 'aria-label': 'Verhalten' }, [['leise', 'Leise'], ['mittel', 'Ausgewogen'], ['kuehl', 'Kühl']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(S.fan.preset === k), onclick: () => { S.fan.preset = k; save(); } }, t))))),
     note && h('p', { c: 'note', role: F.state === 'alarm' ? 'alert' : null, style: 'margin-bottom:24px' }, note),
     live && h('div', { c: 'card' }, F.rpm.map((r, i) => F.used[i] && h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Anschluss ' + (i + 1)), h('p', {}, F.duty[i] + ' %')), h('b', {}, r.toLocaleString('de-DE') + ' U/min')))),
-    live && h('p', { c: 'dim' }, (F.temp == null ? 'Grafikkarte: keine Temperatur' : 'Grafikkarte: ' + F.temp + ' °C') + ', Prozessor: ' + F.load + ' % Last')].filter(Boolean)));
+    live && h('p', { c: 'dim' }, (F.temp == null ? 'Grafikkarte: keine Temperatur' : 'Grafikkarte: ' + F.temp + ' °C') + ', Prozessor: ' + F.load + ' % Last'),
+    ...pump()].filter(Boolean)));
 }
 function drawSettings() {
   if (!fresh('settings', [auto, S.locked, P, busy, L.ram.installed])) return;
