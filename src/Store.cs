@@ -21,7 +21,7 @@ class Settings
 // Einstellungen und Protokoll im Datenordner.
 static class Store
 {
-    public static readonly string[] Ids = { "board", "fans", "keys" };
+    public static readonly string[] Ids = { "board", "fans", "keys", "ram" };
     public static string Dir;
     static readonly object gate = new object();
     static Settings now;

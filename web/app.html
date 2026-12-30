@@ -94,7 +94,9 @@ dialog{width:min(420px,calc(100vw - 32px));padding:20px;border:1px solid #434A54
               <rect x="66" y="42" width="272" height="262" rx="12" fill="#1D2024" stroke="#2A2E34" stroke-width="2"/>
               <path d="M96 60h40M96 70h28M206 212h90M206 222h60M306 70v60M316 70v60" stroke="#343A42" stroke-width="4" stroke-linecap="round"/>
               <g data-lit="board"><rect x="72" y="60" width="10" height="226" rx="5" fill="currentColor" filter="url(#gb)"/><rect x="74" y="60" width="6" height="226" rx="3" fill="currentColor"/></g>
-              <g stroke="#59616B" stroke-width="1.500" stroke-dasharray="5 5"><circle cx="160" cy="134" r="42" fill="#0F1113"/><rect x="242" y="72" width="16" height="128" rx="5" fill="#2A2E34"/><rect x="268" y="72" width="16" height="128" rx="5" fill="#2A2E34"/><rect x="96" y="238" width="236" height="52" rx="10" fill="#2A2E34"/></g>
+              <g stroke="#59616B" stroke-width="1.500" stroke-dasharray="5 5"><circle cx="160" cy="134" r="42" fill="#0F1113"/><rect x="96" y="238" width="236" height="52" rx="10" fill="#2A2E34"/></g>
+              <g fill="#2A2E34"><rect x="242" y="72" width="16" height="128" rx="5"/><rect x="268" y="72" width="16" height="128" rx="5"/></g>
+              <g><g data-lit="ram" fill="currentColor"><g filter="url(#gb)"><rect x="245" y="76" width="10" height="120" rx="4"/><rect x="271" y="76" width="10" height="120" rx="4"/></g><rect x="247" y="78" width="6" height="116" rx="3"/><rect x="273" y="78" width="6" height="116" rx="3"/></g></g>
               <rect x="143" y="117" width="34" height="34" rx="8" fill="#1D2024"/><circle cx="150" cy="264" r="17" fill="#1D2024"/><circle cx="214" cy="264" r="17" fill="#1D2024"/><circle cx="278" cy="264" r="17" fill="#1D2024"/>
               <g id="fans"></g>
               <rect x="56" y="348" width="282" height="70" rx="12" fill="#1D2024"/>
@@ -147,7 +149,7 @@ const seg = (box, opts, cur, f) => box.replaceChildren(...opts.map(([k, t]) => h
 const DEV = [
   { id: 'board', live: true, name: 'ASUS Mainboard', how: 'B850 MAX GAMING WIFI W', box: [62, 38, 280, 270] },
   { id: 'fans', live: true, name: 'NZXT Lüfter', how: 'RGB & Fan Controller', box: [346, 34, 102, 318] },
-  { id: 'ram', name: 'Corsair Arbeitsspeicher', how: 'Braucht zusätzlich den Treiber PawnIO. Kommt als Nächstes.', st: 'Folgt', box: [234, 64, 58, 144] },
+  { id: 'ram', live: true, name: 'Corsair Arbeitsspeicher', how: 'Dominator Titanium DDR5', box: [234, 64, 58, 144] },
   { id: 'keys', live: true, name: 'Cherry Tastatur', how: 'MX 3.1', box: [32, 458, 432, 96] },
   { id: 'pump', name: 'Lian Li Wasserkühlung', how: 'HydroShift II LCD-S, über L-Connect oder eine eigene Anbindung.', st: 'Folgt', box: [110, 84, 100, 100] },
   { id: 'gpu', name: 'Gigabyte Grafikkarte', how: 'RTX 4080 SUPER, diese Variante fehlt in OpenRGB 1.1.', st: 'Offen', box: [92, 234, 244, 60] },
@@ -180,7 +182,7 @@ function extras() {
   for (const [id, d] of Object.entries(L.devices)) if (id.startsWith('x-') && !DEV.some((x) => x.id === id)) DEV.push({ id, live: true, name: d.name, how: 'Über OpenRGB erkannt' });
   LIVE = DEV.filter((d) => d.live); if (!DEV.some((d) => d.id === sel)) sel = 'board';
 }
-function take(j) { L = j.light; if (L.keys) L.devices.keys = { name: 'Cherry MX 3.1', leds: 1, zones: [] }; extras(); F = j.fans; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
+function take(j) { L = j.light; if (L.keys) L.devices.keys = { name: 'Cherry MX 3.1', leds: 1, zones: [] }; if (L.ram.count) L.devices.ram = { name: L.ram.name, leds: L.ram.leds, zones: [] }; extras(); F = j.fans; auto = j.autostart; version = j.version; if (!dirty && !sending) S = j.settings; }
 async function refresh() {
   try { const j = await api('state'); lost = false; take(j); } catch { lost = true; }
   if (S) draw();
@@ -194,6 +196,7 @@ function status(id) {
   const d = DEV.find((x) => x.id === id);
   if (!d.live) return [d.st, d.st === 'Folgt' ? 'gold' : ''];
   if (isLive(id)) return ['Verbunden', 'ok'];
+  if (id === 'ram') return !L.ram.installed ? ['Nicht eingerichtet', 'gold'] : L.ram.error ? ['Fehler', 'gold'] : ['Suche …', ''];
   if (!L.ready) return [L.error ? 'Fehler' : 'Suche …', ''];
   return [id === 'fans' && L.cam ? 'Belegt' : 'Nicht gefunden', 'gold'];
 }
@@ -204,6 +207,7 @@ function why(id) {
     const e = L.devices[id]; if (id === 'keys') return L.keysError;
     return e.leds ? '' : 'Verbunden, aber es sind keine LEDs eingetragen. Trag unter „Geräte“ ein, wie viele LEDs angeschlossen sind.';
   }
+  if (id === 'ram') return !L.ram.installed ? 'Muss einmal eingerichtet werden: Klick unter „Geräte“ auf „Einrichten“. Windows fragt dabei nach deiner Erlaubnis.' : L.ram.error || 'ColorHUB sucht gerade nach dem Arbeitsspeicher.';
   if (!L.ready) return L.error || 'ColorHUB sucht gerade nach Geräten.';
   if (id === 'fans' && L.cam) return 'Ein anderes Programm hält den Controller fest, sehr wahrscheinlich NZXT CAM. Beende CAM und klick dann auf „Neu suchen“. ColorHUB regelt dann auch das Tempo der Lüfter.';
   return 'Das Gerät wurde nicht gefunden.';
@@ -252,10 +256,10 @@ function drawColors() {
   if (fresh('fx', [k.fx])) keepFocus($('fx'), () => seg($('fx'), [['fest', 'Fest'], ['atmen', 'Atmen'], ['verlauf', 'Verlauf']], k.fx, (fx) => edit({ fx })));
 }
 function drawDevices() {
-  if (!fresh('devices', [L, S.sizes, S.on, S.profs[S.prof].d])) return;
+  if (!fresh('devices', [L, busy, S.sizes, S.on, S.profs[S.prof].d])) return;
   keepFocus($('devices'), () => $('devices').replaceChildren(
     h('div', { c: 'head' }, h('div', {}, h('h1', {}, 'Geräte'), h('p', { c: 'dim' }, 'Was ColorHUB an deinem PC steuern kann.')), h('button', { type: 'button', c: 'btn', onclick: () => act('rescan', '') }, 'Neu suchen')),
-    h('div', { c: 'card' }, DEV.map((d) => { const [t, c] = status(d.id); return h('div', { c: 'line' }, h('i', { bg: d.live && isLive(d.id) && S.on ? look(d.id).c : null }), h('div', { c: 't' }, h('b', {}, d.name), h('p', {}, d.live && !isLive(d.id) ? why(d.id) : d.how)), h('span', { c: 'badge ' + c }, t)); })),
+    h('div', { c: 'card' }, DEV.map((d) => { const [t, c] = status(d.id); return h('div', { c: 'line' }, h('i', { bg: d.live && isLive(d.id) && S.on ? look(d.id).c : null }), h('div', { c: 't' }, h('b', {}, d.name), h('p', {}, d.id === 'ram' && !L.ram.installed && !isLive('ram') ? 'Wird einmal eingerichtet. Windows fragt dabei nach deiner Erlaubnis.' : d.live && !isLive(d.id) ? why(d.id) : d.how)), d.id === 'ram' && !L.ram.installed && !isLive('ram') ? h('button', { type: 'button', c: 'btn', disabled: busy, onclick: () => ram('setup') }, 'Einrichten') : h('span', { c: 'badge ' + c }, t)); })),
     ...LIVE.filter((d) => isLive(d.id) && L.devices[d.id].zones.some((z) => !z.fix)).map((d) => [
       h('h2', {}, 'Anschlüsse: ' + d.name), h('p', { c: 'dim' }, 'Wie viele LEDs an einem Anschluss hängen, erkennt das Mainboard nicht. 0 heißt: nichts angeschlossen.'),
       h('div', { c: 'card' }, L.devices[d.id].zones.map((z) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, z.name), h('p', {}, z.fix ? z.leds + (z.leds === 1 ? ' LED, fest verbaut' : ' LEDs, fest verbaut') : 'Höchstens ' + z.max)),
@@ -274,10 +278,11 @@ function drawFans() {
     live && h('p', { c: 'dim' }, (F.temp == null ? 'Grafikkarte: keine Temperatur' : 'Grafikkarte: ' + F.temp + ' °C') + ', Prozessor: ' + F.load + ' % Last')].filter(Boolean)));
 }
 function drawSettings() {
-  if (!fresh('settings', [auto, S.locked, P, busy])) return;
+  if (!fresh('settings', [auto, S.locked, P, busy, L.ram.installed])) return;
   const sw = (t, sub, on, f) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, t), h('p', {}, sub)), h('button', { type: 'button', c: 'sw', role: 'switch', 'aria-checked': String(on), 'aria-label': t, onclick: f }, h('span')));
   keepFocus($('settings'), () => $('settings').replaceChildren(h('h1', {}, 'Einstellungen'), h('p', { c: 'dim' }, 'Schließt du das Fenster, läuft ColorHUB unten rechts neben der Uhr weiter.'),
-    h('div', { c: 'card' }, sw('Mit Windows starten', 'ColorHUB startet unauffällig im Hintergrund und setzt dein letztes Profil.', auto, () => act('autostart', !auto)), sw('Licht aus bei gesperrtem PC', 'Schaltet alles aus, bis du dich wieder anmeldest.', S.locked, () => { S.locked = !S.locked; save(); })),
+    h('div', { c: 'card' }, sw('Mit Windows starten', 'ColorHUB startet unauffällig im Hintergrund und setzt dein letztes Profil.', auto, () => act('autostart', !auto)), sw('Licht aus bei gesperrtem PC', 'Schaltet alles aus, bis du dich wieder anmeldest.', S.locked, () => { S.locked = !S.locked; save(); }),
+      L.ram.installed && h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, 'Licht am Arbeitsspeicher'), h('p', {}, 'Ein kleiner Hilfsprozess mit Adminrechten steuert es. Er läuft nur zusammen mit ColorHUB.')), h('button', { type: 'button', c: 'btn', disabled: busy, 'aria-label': 'Licht am Arbeitsspeicher entfernen', onclick: () => ram('remove') }, 'Entfernen'))),
     h('div', { c: 'head' }, h('div', {}, h('h2', {}, 'Andere Programme'), h('p', { c: 'dim' }, 'Sie steuern dieselben Geräte und können Farben überschreiben.'))),
     h('div', { c: 'card' }, P.length ? P.map((p) => h('div', { c: 'line' }, h('div', { c: 't' }, h('b', {}, p.name), h('p', {}, p.job), h('p', {}, (p.running ? 'Läuft gerade' : 'Läuft nicht') + (p.auto ? ', startet mit Windows' : ', startet nicht mit Windows'))),
       (p.running || p.auto) && h('button', { type: 'button', c: 'btn', disabled: busy, 'aria-label': p.name + ' beenden', onclick: () => ask([p], true) }, 'Beenden'), p.off && !p.auto && h('button', { type: 'button', c: 'btn', disabled: busy, 'aria-label': p.name + ' wieder einschalten', onclick: () => flip([p.id], 'on') }, 'Wieder einschalten'))) : h('div', { c: 'line' }, h('p', { c: 'dim' }, 'Keine gefunden.'))),
@@ -291,6 +296,12 @@ function name(title, v, f) {
 function del() {
   $('dlg').replaceChildren(h('form', { onsubmit: (e) => { e.preventDefault(); $('dlg').close(); S.profs.splice(S.prof, 1); S.prof = Math.max(0, S.prof - 1); save(); } }, h('h2', {}, 'Profil „' + S.profs[S.prof].t + '“ löschen?'), h('p', { c: 'dim' }, 'Das lässt sich nicht rückgängig machen.'), h('div', { c: 'two' }, h('button', { type: 'button', c: 'btn', autofocus: true, onclick: () => $('dlg').close() }, 'Abbrechen'), h('button', { c: 'btn' }, 'Löschen'))));
   $('dlg').showModal();
+}
+
+async function ram(how) {
+  busy = true; draw(); say('Einen Moment. Windows fragt nach deiner Erlaubnis.');
+  try { take(await api('ram/' + how, true)); say(how === 'setup' ? 'Eingerichtet. Der Arbeitsspeicher erscheint gleich.' : 'Entfernt. Der Treiber PawnIO bleibt installiert.'); } catch (e) { say(e.message); }
+  busy = false; draw();
 }
 
 // Andere Programme: erkennen, fragen, beenden

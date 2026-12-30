@@ -42,6 +42,7 @@ class Server
         if (path == "/api/save" && post) Store.Save(new JavaScriptSerializer().Deserialize<Settings>(Body(q)));
         else if (path == "/api/rescan" && post) Light.Rescan();
         else if (path == "/api/autostart" && post) Program.SetAutostart(Body(q) == "true");
+        else if ((path == "/api/ram/setup" || path == "/api/ram/remove") && post) Ram.Setup(path.EndsWith("setup"));
         else if (path == "/api/programs") return new { programs = Programs.List() };
         else if ((path == "/api/programs/off" || path == "/api/programs/on") && post)
         {

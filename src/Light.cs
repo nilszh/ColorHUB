@@ -12,7 +12,7 @@ using System.Web.Script.Serialization;
 static class Light
 {
     // Nur diese Geräte und die USB-Geräte dieser Marken darf OpenRGB ansprechen. Alles andere aus detectors.txt ist gesperrt,
-    // vor allem Arbeitsspeicher und Grafikkarte.
+    // vor allem Grafikkarte und Arbeitsspeicher (der läuft getrennt, siehe Ram.cs).
     static readonly System.Text.RegularExpressions.Regex Brands = new System.Text.RegularExpressions.Regex("^(Razer|Logitech|Corsair|Cherry|SteelSeries|HyperX|Roccat) (?!.*DRAM)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     static readonly string[] Allowed = { "ASUS Aura Motherboard", "NZXT RGB & Fan Controller", "NZXT RGB & Fan Controller 2024" };
     public const int Port = 6790;
@@ -37,7 +37,7 @@ static class Light
         lock (gate)
             return new
             {
-                ready, error, keys = Cherry.Found, keysError = Cherry.Error,
+                ready, error, keys = Cherry.Found, keysError = Cherry.Error, ram = Ram.State(),
                 devices = found.ToDictionary(x => x.Key, x => new { name = x.Value.Name, leds = x.Value.Leds, zones = x.Value.Zones.Select(z => new { name = z.Name, leds = z.Leds, max = z.Max, fix = z.Min == z.Max }) }),
                 cam = ready && !found.ContainsKey("fans") && Running("NZXT CAM")
             };
@@ -73,14 +73,17 @@ static class Light
         string exe = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "engine", "OpenRGB.exe"), dir = Path.Combine(Store.Dir, "openrgb");
         if (!File.Exists(exe)) throw new Exception("OpenRGB fehlt im Ordner engine.");
         Directory.CreateDirectory(dir);
-        string[] names;
-        using (var s = new StreamReader(typeof(Light).Assembly.GetManifestResourceStream("detectors.txt"), Encoding.UTF8)) names = s.ReadToEnd().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
         // Jedes Mal neu, damit nie ein gesperrtes Gerät frei wird.
-        var json = new { Detectors = new { detectors = names.ToDictionary(n => n, n => Allowed.Contains(n) || Brands.IsMatch(n)) } };
+        var json = new { Detectors = new { detectors = Names().ToDictionary(n => n, n => Allowed.Contains(n) || Brands.IsMatch(n)) } };
         File.WriteAllText(Path.Combine(dir, "OpenRGB.json"), new JavaScriptSerializer().Serialize(json), new UTF8Encoding(false));
         try { foreach (var f in Directory.GetFiles(Path.Combine(dir, "logs")).OrderByDescending(f => f).Skip(5)) File.Delete(f); } catch { }
         proc = Process.Start(new ProcessStartInfo(exe, "--server --server-host 127.0.0.1 --server-port " + Port + " --noautoconnect --config \"" + dir + "\"") { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe) });
         Tie(proc);
+    }
+
+    public static string[] Names()
+    {
+        using (var s = new StreamReader(typeof(Light).Assembly.GetManifestResourceStream("detectors.txt"), Encoding.UTF8)) return s.ReadToEnd().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
     }
 
     static RgbClient Connect()
@@ -183,7 +186,7 @@ static class Light
     [DllImport("kernel32", CharSet = CharSet.Unicode)] static extern IntPtr CreateJobObject(IntPtr a, string n);
     [DllImport("kernel32")] static extern bool SetInformationJobObject(IntPtr j, int c, byte[] d, int n);
     [DllImport("kernel32")] static extern bool AssignProcessToJobObject(IntPtr j, IntPtr p);
-    static void Tie(Process p)
+    public static void Tie(Process p)
     {
         if (job == IntPtr.Zero)
         {

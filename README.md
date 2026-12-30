@@ -1,6 +1,6 @@
 # ColorHUB
 
-Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.3.0 für Windows.
+Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Prototyp 0.4.0 für Windows.
 
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
@@ -8,11 +8,13 @@ Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. 
 - Cherry MX 3.1: eigene Anbindung. Die Tastatur antwortet auf die Befehle, ob sie die Farbe richtig zeigt, muss Nils noch bestätigen.
 - USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
   Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
-- Folgt: Corsair-Arbeitsspeicher (braucht den Treiber PawnIO), Lian-Li-Wasserkühlung (Pumpe, Lüfter, Licht).
+- Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): wird erkannt und nimmt Farben an (30-12-2026).
+  Braucht den Treiber PawnIO und einmal "Einrichten" unter "Geräte".
+- Folgt: Lian-Li-Wasserkühlung (Pumpe, Lüfter, Licht).
 
 ## Bauen
 
-1. `engine.ps1` holt OpenRGB 1.1 in den Ordner `engine` und prüft die Prüfsumme.
+1. `engine.ps1` holt OpenRGB 1.1 und den PawnIO-Installer 2.2.0 in den Ordner `engine` und prüft die Prüfsummen.
 2. `build.cmd` baut `fertig\ColorHUB.exe` mit dem Compiler aus Windows (C# 5).
 
 Test ohne die echten Einstellungen: `fertig\ColorHUB.exe --test=ORDNER` (Port 8776 statt 8775). Beide nutzen dasselbe OpenRGB
@@ -28,6 +30,10 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen.
   Prozessors. Nie unter 30 %, ohne Temperatur 80 %, bei stehendem Lüfter 100 %, nach dem Beenden 60 %. Ein zweiter Prozess
   (`--guard`) stellt nach einem Absturz 70 % ein.
 - `src/Nzxt.cs` spricht den NZXT-Controller an. Zwischen zwei Befehlen muss eine Pause liegen, sonst verschluckt er sie.
+- `src/Ram.cs` steuert den Arbeitsspeicher. PawnIO lässt nur Admins zu, deshalb läuft dafür ein zweites OpenRGB (Port 6791) in einem
+  Hilfsprozess (`--ram`) mit Adminrechten. "Einrichten" installiert bei Bedarf PawnIO, legt den Hilfsprozess geschützt unter
+  `C:\Program Files\ColorHUB` ab und trägt die Aufgabe "ColorHUB RAM" ein. Er endet mit ColorHUB. Nach einer Änderung an `Ram.cs`
+  oder einer neuen OpenRGB-Version neu einrichten, die Kopie aktualisiert sich nicht von selbst.
 - `src/Hid.cs` öffnet USB-Geräte (für NZXT und Cherry).
 - `src/Cherry.cs` steuert die Cherry-Tastatur. Sie wird nur bei Änderungen beschrieben, weil sie die Einstellung vermutlich speichert.
 - `src/Programs.cs` erkennt andere Steuerprogramme (feste Liste), beendet sie und schaltet ihren Autostart aus und wieder ein. Für
@@ -38,10 +44,11 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen.
 - `src/Window.cs` zeigt sie im eigenen Fenster (WebView2, übernommen aus AirDeck).
 
 OpenRGB steht unter GPL-2.0 (https://openrgb.org) und läuft als eigenes Programm. Bei einer Weitergabe gehören Lizenztext und
-Quellenangabe dazu.
+Quellenangabe dazu. Der offizielle PawnIO-Installer darf laut Entwickler unverändert mitgeliefert werden
+(https://github.com/Rem0o/FanControl.Releases/issues/3877), der Treiber selbst steht unter GPL-2.0 mit Ausnahme.
 
 ## Geplant
 
-- Corsair-Arbeitsspeicher: PawnIO nur nach Zustimmung von Nils installieren, dann den Detektor "Corsair DRAM" erlauben.
+- Richtiger Release: ein Installer, der PawnIO mitbringt, damit niemand etwas gesondert herunterladen muss (Wunsch von Nils).
 - Lian Li HydroShift II LCD-S: Das direkte Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). L-Connect 3 muss dafür
   beendet sein. Nur nach Zustimmung testen. Solange ColorHUB die Pumpe nicht regelt, L-Connect nicht beenden.
