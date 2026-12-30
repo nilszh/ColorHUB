@@ -31,3 +31,10 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen.
 
 OpenRGB steht unter GPL-2.0 (https://openrgb.org) und läuft als eigenes Programm. Bei einer Weitergabe gehören Lizenztext und
 Quellenangabe dazu.
+
+## Geplant
+
+- Andere Lichtprogramme erkennen (Idee von Nils, 30-12-2026): Beim Start prüfen, ob Programme wie NZXT CAM installiert sind, und
+  fragen, ob ColorHUB deren Autostart abschalten und sie beenden soll. Nur nach Zustimmung, je Programm einzeln und wieder umkehrbar.
+  Zu klären: L-Connect 3 steuert die Lian-Li-Wasserkühlung, Armoury Crate evtl. Lüfter. Bei solchen Programmen warnen und sie nicht
+  vorauswählen, solange ColorHUB ihre Aufgabe nicht übernimmt.
