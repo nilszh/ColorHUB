@@ -1,0 +1,50 @@
+# Zeichnet die Schilder „release“ und „downloads“ für die READMEs und legt sie im Zweig badges ab.
+# Gezählt wird nur das Setup aus allen Releases, ohne version.json: Die lädt ColorHUB bei jeder Update-Suche.
+name: badges
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/badges.yml]
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: badges
+
+jobs:
+  badges:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Schilder zeichnen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(gh api "repos/$REPO/releases/latest" -q .tag_name)
+          count=$(gh api --paginate "repos/$REPO/releases?per_page=100" -q '.[].assets[] | select(.name == "ColorHUB-Setup.exe") | .download_count' | awk '{ n += $1 } END { print n + 0 }')
+          mkdir badges && cd badges
+          curl -fsS --retry 5 --retry-all-errors --max-time 20 -o release.svg "https://img.shields.io/badge/release-$version-0d9488"
+          curl -fsS --retry 5 --retry-all-errors --max-time 20 -o downloads.svg "https://img.shields.io/badge/downloads-$count-8b5cf6"
+          grep -q "$version" release.svg && grep -q "downloads: $count" downloads.svg
+          echo "release $version, downloads $count"
+      - name: Im Zweig badges ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd badges
+          git init -q -b badges
+          git add release.svg downloads.svg
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Badges"
+          # Der Zweig enthält immer nur den neuesten Stand.
+          git push -q --force "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" badges

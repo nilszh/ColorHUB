@@ -1,70 +1,96 @@
+<div align="center">
+
+<img src="bilder/logo.svg" width="112" height="112" alt="">
+
 # ColorHUB
 
-Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Version 0.8.0 für Windows 11.
+**English** | [Deutsch](README.de.md)
 
-- Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
-  den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
-- ASUS Mainboard (drei ARGB-Anschlüsse): wird gefunden, aber am Test-PC leuchtet dort nichts, vermutlich ist nichts angeschlossen.
-- Cherry MX 3.1: eigene Anbindung, Farben von Nils am Gerät bestätigt (30-12-2026).
-- USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
-  Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
-- Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): am Gerät geprüft, Farben von Nils bestätigt (30-12-2026).
-  Braucht den Treiber PawnIO und einmal "Einrichten" unter "Geräte" (am 30-12-2026 auf dem PC von Nils geklappt, PawnIO war schon da).
-- Lian Li HydroShift II LCD-S: bleibt bei L-Connect 3, ColorHUB fasst sie nicht an (Entscheidung von Nils, 30-12-2026).
+[![Build](https://github.com/nilszh/ColorHUB/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nilszh/ColorHUB/actions/workflows/build.yml)
+[![Release](https://raw.githubusercontent.com/nilszh/ColorHUB/badges/release.svg)](https://github.com/nilszh/ColorHUB/releases/latest)
+[![Downloads](https://raw.githubusercontent.com/nilszh/ColorHUB/badges/downloads.svg)](https://github.com/nilszh/ColorHUB/releases)
+[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-64748b)](LICENSE)
+[![Windows 11](https://img.shields.io/badge/Windows-11-0078d4)](#get-started)
+[![C#](https://img.shields.io/badge/C%23-.NET%20Framework%204.8-512bd4)](src)
 
-## Installieren
+[**Download**](https://github.com/nilszh/ColorHUB/releases/latest/download/ColorHUB-Setup.exe) · [All versions](https://github.com/nilszh/ColorHUB/releases) · [Report a bug or suggest an idea](https://github.com/nilszh/ColorHUB/issues/new)
 
-[`ColorHUB-Setup.exe`](https://github.com/nilszh/ColorHUB/releases/latest) installiert für das eigene Benutzerkonto nach `%LOCALAPPDATA%\Programs\ColorHUB`, ohne Adminrechte. OpenRGB und der
-PawnIO-Installer sind enthalten. Nur für den Corsair-Arbeitsspeicher fragt Windows einmal nach Adminrechten, dabei kommt PawnIO dazu,
-falls es fehlt. Dasselbe Setup aktualisiert auch, Profile und Einstellungen bleiben. Entfernen über "Installierte Apps", PawnIO bleibt
-dabei installiert. Das Setup ist nicht signiert, Windows warnt deshalb beim ersten Start.
+Controls the lighting and the fans in your Windows PC in one place instead of one program per brand. Free and without an account. The program itself is in German.
 
-Beim Öffnen sucht ColorHUB im neuesten Release nach einem Update und installiert es nach einem Ja. Über den Pfeil neben der Version
-geht es auch zurück auf eine ältere Version.
+</div>
 
-## Bauen
+---
 
-1. `engine.ps1` holt OpenRGB 1.1 und den PawnIO-Installer 2.2.0 in den Ordner `engine` und prüft die Prüfsummen.
-2. `build.cmd` baut `fertig\ColorHUB.exe` und `fertig\ColorHUB-Setup.exe` mit dem Compiler aus Windows (C# 5). Die Version steht in `src/Paths.cs`.
+![ColorHUB: a drawing of the PC with fans, memory, and keyboard, the color of the selected device on the right](bilder/farben.jpg)
 
-Test ohne die echten Einstellungen: `fertig\ColorHUB.exe --test=ORDNER` (Port 8776 statt 8775). Beide nutzen dasselbe OpenRGB
-auf Port 6790, deshalb nie gleichzeitig laufen lassen. Setup im Test: `ColorHUB-Setup.exe --silent --test=ORDNER` legt alles in diesen Ordner.
+## Get started
 
-3. `release.ps1 -Notes 'Neu eins','Neu zwei'` baut und veröffentlicht den Release zur Version aus `src/Paths.cs`.
+1. Download and start [`ColorHUB-Setup.exe`](https://github.com/nilszh/ColorHUB/releases/latest/download/ColorHUB-Setup.exe). It installs ColorHUB for your user account and needs no administrator rights. OpenRGB and the PawnIO driver are included.
+2. For the lighting of Corsair memory, leave **Corsair-Arbeitsspeicher einrichten** checked. Windows then asks for administrator rights once, and the setup installs PawnIO if it is missing.
+3. Quit NZXT CAM if you use an NZXT controller. Only one program can use it at a time. When it starts, ColorHUB offers to quit CAM and turn off its autostart.
+4. Click a device in the picture and choose its color.
 
-Updates im Test: `--test=ORDNER --feed=file:///ORDNER/` mit `version.json`, `ColorHUB-Setup.exe` und für ältere Versionen `releases.json`.
+The setup is not signed, so Windows SmartScreen may warn you the first time you start it.
 
-## Aufbau
+If you close the window, ColorHUB keeps running next to the clock. To quit, right-click its icon there and choose **Beenden**.
 
-- `setup/Setup.cs` ist das Setup, `src/Uninstall.cs` entfernt wieder, `src/Paths.cs` enthält Version, Orte und das Zeichen zum Beenden.
-- `src/Updates.cs` sucht Updates auf GitHub, prüft die SHA256-Summe und startet das Setup mit `--update`.
-- `src/Light.cs` startet OpenRGB unsichtbar und setzt die Farben. Dort steht auch, welche Geräte OpenRGB ansprechen darf.
-  Alle anderen Namen aus `setup/detectors.txt` sind gesperrt. Bei einer neuen OpenRGB-Version muss diese Liste neu erstellt
-  werden, denn unbekannte Namen sind in OpenRGB sonst eingeschaltet.
-- `src/Rgb.cs` spricht das Netzwerkprotokoll von OpenRGB (Version 3).
-- `src/Fans.cs` regelt das Tempo der Lüfter: nach der Temperatur der Grafikkarte (NVML aus dem NVIDIA-Treiber) und der Last des
-  Prozessors. Nie unter 30 %, ohne Temperatur 80 %, bei stehendem Lüfter 100 %, nach dem Beenden 60 %. Ein zweiter Prozess
-  (`--guard`) stellt nach einem Absturz 70 % ein.
-- `src/Nzxt.cs` spricht den NZXT-Controller an. Zwischen zwei Befehlen muss eine Pause liegen, sonst verschluckt er sie.
-- `src/Ram.cs` steuert den Arbeitsspeicher. PawnIO lässt nur Admins zu, deshalb läuft dafür ein zweites OpenRGB (Port 6791) in einem
-  Hilfsprozess (`--ram`) mit Adminrechten. "Einrichten" installiert bei Bedarf PawnIO, legt den Hilfsprozess geschützt unter
-  `C:\Program Files\ColorHUB` ab und trägt die Aufgabe "ColorHUB RAM" ein. Er endet mit ColorHUB. Nach einer Änderung an `Ram.cs`
-  oder einer neuen OpenRGB-Version neu einrichten, die Kopie aktualisiert sich nicht von selbst. Das Setup macht das, sobald `RamSince`
-  in `src/Paths.cs` höher ist als die Version der Kopie, oder wenn PawnIO fehlt.
-- `src/Hid.cs` öffnet USB-Geräte (für NZXT und Cherry).
-- `src/Cherry.cs` steuert die Cherry-Tastatur. Sie wird nur bei Änderungen beschrieben, weil sie die Einstellung vermutlich speichert.
-- `src/Programs.cs` erkennt andere Steuerprogramme (feste Liste), beendet sie und schaltet ihren Autostart aus und wieder ein. Für
-  Dienste und Aufgaben startet ColorHUB sich kurz mit Adminrechten (`--programs=`), Windows fragt dann nach. Was vorher an war,
-  steht in `programme.json`. Vorausgewählt ist nur, was ColorHUB ganz ersetzt (NZXT CAM).
-- `src/Store.cs` speichert Profile und Einstellungen in `%APPDATA%\ColorHUB`.
-- `src/Server.cs` liefert die Oberfläche `web/app.html`, nur an diesen PC.
-- `src/Window.cs` zeigt sie im eigenen Fenster (WebView2, übernommen aus AirDeck).
+**Updating:** when you open ColorHUB and there is a new version, it asks whether to install it. To check yourself, click the round button next to the version number at the bottom left. **Ältere Version …** in the menu there takes you back, down to 0.8.0. Your settings stay.
 
-OpenRGB steht unter GPL-2.0 (https://openrgb.org) und läuft als eigenes Programm. Lizenztexte und
-Quellenangaben liegen in `setup/lizenzen` und kommen mit dem Setup mit. Der offizielle PawnIO-Installer darf laut Entwickler unverändert mitgeliefert werden
-(https://github.com/Rem0o/FanControl.Releases/issues/3877), der Treiber selbst steht unter GPL-2.0 mit Ausnahme.
+**Removing:** Windows settings, Apps, ColorHUB. PawnIO stays because other programs may use it. You can remove it in the same list.
 
-## Geplant
+## Supported devices
 
-- Lian Li HydroShift II LCD-S: vorerst nicht. Das Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). Eine nur
-  simuliert getestete Pumpensteuerung steht in Commit d1b6025, sie lief nie an der echten Pumpe.
+ColorHUB was made for one particular PC, and its picture and device list show that PC.
+
+| Device | Status |
+|---|---|
+| NZXT RGB & Fan Controller | Lighting and fan speed, tested |
+| Corsair Dominator Titanium DDR5 | Lighting, tested |
+| Cherry MX 3.1 | Lighting, tested |
+| ASUS mainboard with ARGB headers | Detected, not tested with LEDs connected |
+| USB devices from Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX, and Roccat | If OpenRGB knows them, not tested |
+| Lian Li HydroShift II LCD-S | Not controlled, stays with L-Connect 3 |
+
+## Features
+
+- **Colors:** a color, brightness, and effect for each device, or the same for all. The effects are solid, breathing, and color cycle.
+- **Profiles:** up to 20, for example for everyday use, gaming, and night.
+- **Fans:** the speed follows the temperature of the graphics card and the load of the processor, with three presets: quiet, balanced, and cool. The temperature is only available with NVIDIA.
+- **Other programs:** ColorHUB finds programs that control the same devices, such as NZXT CAM. On request, it quits them, turns off their autostart, and turns it back on later.
+- **Light off:** with one click, or automatically while the PC is locked.
+- **Start with Windows:** ColorHUB then starts in the background and sets your last profile.
+
+![ColorHUB: the page for the fans with speed control, presets, and the current speed of each fan](bilder/luefter.jpg)
+
+![ColorHUB: the list of devices and whether they are connected](bilder/geraete.jpg)
+
+## Security
+
+- **Fans never stop on purpose:** at least 30%, and 80% if the temperature is missing. If a fan stands still, all run at 100% and ColorHUB warns you. After quitting they stay at 60%, after a crash at 70%.
+- The page of ColorHUB can only be reached from this PC.
+- ColorHUB runs without administrator rights. Only a small helper for the memory has them. It is in `C:\Program Files\ColorHUB`, where only administrators can change files, and runs only while ColorHUB runs.
+- ColorHUB only allows OpenRGB to access the device types listed above.
+- To look for updates and older versions, ColorHUB asks GitHub. Before installing, it compares the checksum. It sends nothing else.
+
+## Files
+
+Profiles, settings, and error messages are in `%APPDATA%\ColorHUB`.
+
+## Building
+
+Windows 11 comes with the compiler. The first command downloads OpenRGB and PawnIO and checks both files:
+
+```powershell
+.\engine.ps1
+.\build.cmd
+```
+
+This builds the program and the setup from `src`, `web`, and `setup` into the `fertig` folder. More in the [technical notes](docs/entwicklung.md) (in German).
+
+## Legal
+
+ColorHUB is a private project and is not affiliated with NZXT, Corsair, Cherry, ASUS, Lian Li, or any other manufacturer named here. All names and trademarks belong to their owners.
+
+All rights reserved, see [LICENSE](LICENSE). You may use the program free of charge, but not copy, distribute, or sell it.
+
+The setup contains [OpenRGB](https://openrgb.org) (GPL-2.0), [PawnIO](https://pawnio.eu) (GPL-2.0 with an exception), and other components. They keep their own licenses, see the [notices](setup/lizenzen/HINWEISE.txt). The source code of OpenRGB is attached to each release.
