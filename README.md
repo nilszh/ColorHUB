@@ -1,6 +1,6 @@
 # ColorHUB
 
-Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Version 0.7.0 für Windows 11.
+Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. Version 0.8.0 für Windows 11.
 
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
@@ -14,10 +14,13 @@ Steuert die Farben der Geräte und das Tempo der Lüfter im PC an einer Stelle. 
 
 ## Installieren
 
-`ColorHUB-Setup.exe` installiert für das eigene Benutzerkonto nach `%LOCALAPPDATA%\Programs\ColorHUB`, ohne Adminrechte. OpenRGB und der
+[`ColorHUB-Setup.exe`](https://github.com/nilszh/ColorHUB/releases/latest) installiert für das eigene Benutzerkonto nach `%LOCALAPPDATA%\Programs\ColorHUB`, ohne Adminrechte. OpenRGB und der
 PawnIO-Installer sind enthalten. Nur für den Corsair-Arbeitsspeicher fragt Windows einmal nach Adminrechten, dabei kommt PawnIO dazu,
 falls es fehlt. Dasselbe Setup aktualisiert auch, Profile und Einstellungen bleiben. Entfernen über "Installierte Apps", PawnIO bleibt
 dabei installiert. Das Setup ist nicht signiert, Windows warnt deshalb beim ersten Start.
+
+Beim Öffnen sucht ColorHUB im neuesten Release nach einem Update und installiert es nach einem Ja. Über den Pfeil neben der Version
+geht es auch zurück auf eine ältere Version.
 
 ## Bauen
 
@@ -27,9 +30,14 @@ dabei installiert. Das Setup ist nicht signiert, Windows warnt deshalb beim erst
 Test ohne die echten Einstellungen: `fertig\ColorHUB.exe --test=ORDNER` (Port 8776 statt 8775). Beide nutzen dasselbe OpenRGB
 auf Port 6790, deshalb nie gleichzeitig laufen lassen. Setup im Test: `ColorHUB-Setup.exe --silent --test=ORDNER` legt alles in diesen Ordner.
 
+3. `release.ps1 -Notes 'Neu eins','Neu zwei'` baut und veröffentlicht den Release zur Version aus `src/Paths.cs`.
+
+Updates im Test: `--test=ORDNER --feed=file:///ORDNER/` mit `version.json`, `ColorHUB-Setup.exe` und für ältere Versionen `releases.json`.
+
 ## Aufbau
 
 - `setup/Setup.cs` ist das Setup, `src/Uninstall.cs` entfernt wieder, `src/Paths.cs` enthält Version, Orte und das Zeichen zum Beenden.
+- `src/Updates.cs` sucht Updates auf GitHub, prüft die SHA256-Summe und startet das Setup mit `--update`.
 - `src/Light.cs` startet OpenRGB unsichtbar und setzt die Farben. Dort steht auch, welche Geräte OpenRGB ansprechen darf.
   Alle anderen Namen aus `setup/detectors.txt` sind gesperrt. Bei einer neuen OpenRGB-Version muss diese Liste neu erstellt
   werden, denn unbekannte Namen sind in OpenRGB sonst eingeschaltet.
@@ -41,7 +49,8 @@ auf Port 6790, deshalb nie gleichzeitig laufen lassen. Setup im Test: `ColorHUB-
 - `src/Ram.cs` steuert den Arbeitsspeicher. PawnIO lässt nur Admins zu, deshalb läuft dafür ein zweites OpenRGB (Port 6791) in einem
   Hilfsprozess (`--ram`) mit Adminrechten. "Einrichten" installiert bei Bedarf PawnIO, legt den Hilfsprozess geschützt unter
   `C:\Program Files\ColorHUB` ab und trägt die Aufgabe "ColorHUB RAM" ein. Er endet mit ColorHUB. Nach einer Änderung an `Ram.cs`
-  oder einer neuen OpenRGB-Version neu einrichten, die Kopie aktualisiert sich nicht von selbst. Das Setup schlägt das bei jeder neuen Version vor.
+  oder einer neuen OpenRGB-Version neu einrichten, die Kopie aktualisiert sich nicht von selbst. Das Setup macht das, sobald `RamSince`
+  in `src/Paths.cs` höher ist als die Version der Kopie, oder wenn PawnIO fehlt.
 - `src/Hid.cs` öffnet USB-Geräte (für NZXT und Cherry).
 - `src/Cherry.cs` steuert die Cherry-Tastatur. Sie wird nur bei Änderungen beschrieben, weil sie die Einstellung vermutlich speichert.
 - `src/Programs.cs` erkennt andere Steuerprogramme (feste Liste), beendet sie und schaltet ihren Autostart aus und wieder ein. Für
@@ -57,6 +66,5 @@ Quellenangaben liegen in `setup/lizenzen` und kommen mit dem Setup mit. Der offi
 
 ## Geplant
 
-- Öffentlicher Release: vorher den Quelltext von OpenRGB 1.1 daneben anbieten (GPL-2.0) und die Lizenzen in `setup/lizenzen/HINWEISE.txt` noch einmal prüfen.
 - Lian Li HydroShift II LCD-S: vorerst nicht. Das Setzen der Ringfarbe kann das Modell aufhängen (lian-li-linux #267). Eine nur
   simuliert getestete Pumpensteuerung steht in Commit d1b6025, sie lief nie an der echten Pumpe.

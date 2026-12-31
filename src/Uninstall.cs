@@ -38,7 +38,7 @@ static class Uninstall
             foreach (var f in new[] { "config.json", "config.json.defekt", "programme.json", "colorhub.log" }) try { File.Delete(Path.Combine(Paths.Data, f)); } catch { }
             try { Directory.Delete(Paths.Data); } catch { } // nur, wenn er leer ist
         }
-        if (!silent) MessageBox.Show("ColorHUB wurde entfernt." + (Ram.Driver ? "\n\nDer Treiber PawnIO bleibt, weil auch andere Programme ihn nutzen können. Brauchst du ihn nicht mehr, entferne ihn unter „Installierte Apps“." : ""), "ColorHUB");
+        if (!silent) MessageBox.Show("ColorHUB wurde entfernt." + (Paths.Driver ? "\n\nDer Treiber PawnIO bleibt, weil auch andere Programme ihn nutzen können. Brauchst du ihn nicht mehr, entferne ihn unter „Installierte Apps“." : ""), "ColorHUB");
         // Die laufende EXE kann sich nicht selbst löschen. Der Ordner enthält nur, was das Setup hineingelegt hat.
         if (string.Equals(Path.GetDirectoryName(Paths.Exe), Paths.App, StringComparison.OrdinalIgnoreCase))
             Process.Start(new ProcessStartInfo("cmd.exe", "/c for /l %i in (1,1,10) do @if exist \"" + Paths.App + "\" (ping -n 2 127.0.0.1 >nul & rd /s /q \"" + Paths.App + "\")") { CreateNoWindow = true, UseShellExecute = false, WorkingDirectory = Path.GetTempPath() });

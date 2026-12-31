@@ -29,6 +29,7 @@ static class Program
         if (args.Contains("--ram")) Environment.Exit(Ram.Helper());
         if (args.Contains("--ram-setup") || args.Contains("--ram-remove")) { Store.Dir = args.Where(a => a.StartsWith("--data=")).Select(a => a.Substring(7)).First(); Environment.Exit(Ram.Install(args.Contains("--ram-setup"))); }
         if (Test) Programs.AddTest();
+        Updates.Init(args);
         if (args.Contains("--uninstall")) { Application.EnableVisualStyles(); Environment.Exit(Uninstall.Run(args.Contains("--silent"))); }
         bool first;
         using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, Paths.ShowSignal, out first))
@@ -47,6 +48,7 @@ static class Program
             var menu = new ContextMenuStrip();
             menu.Items.Add("Öffnen", null, delegate { Open(); });
             menu.Items.Add("Licht an/aus", null, delegate { try { var s = Store.Now; Store.Save(new Settings { prof = s.prof, on = !s.on, all = s.all, locked = s.locked, fan = s.fan, asked = s.asked, profs = s.profs, sizes = s.sizes }); } catch (Exception e) { Store.Log(e.Message); } });
+            menu.Items.Add("Nach Updates suchen", null, delegate { Open(); Updates.Search(true); }); // die Antwort steht im Fenster
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Beenden", null, delegate { Application.Exit(); });
             using (var tray = new NotifyIcon { Icon = Symbol(SystemInformation.SmallIconSize), Text = "ColorHUB", ContextMenuStrip = menu, Visible = true })
@@ -75,7 +77,7 @@ static class Program
     {
         if (window == null || window.IsDisposed) window = new HubWindow("http://localhost:" + Paths.Port + "/");
         window.Show(); if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
-        window.Activate();
+        window.Activate(); Updates.Search(false);
     }
 
     public static bool Autostart() { return Paths.Autostart; }

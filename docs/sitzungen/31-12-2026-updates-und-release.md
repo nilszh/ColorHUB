@@ -1,0 +1,30 @@
+# ColorHUB: Update-Funktion und erster Release (31-12-2026)
+
+## Thema
+
+Update-Funktion wie bei AirDeck, danach Repo öffentlich und erster Release mit `ColorHUB-Setup.exe`.
+
+## Lösung
+
+- Unten links steht wie bei AirDeck die Version mit Status, rundem Update-Knopf und Menü (Update, Suche, ältere Version).
+- ColorHUB liest `version.json` am neuesten Release, lädt das Setup erst nach einem Ja und vergleicht die SHA256-Summe.
+- Das Setup kennt `--update`: ColorHUB beenden, Dateien tauschen, neu starten. Klappt es nicht, bleibt die alte Version.
+- Der Hilfsprozess für den Arbeitsspeicher wird nur neu eingerichtet, wenn er sich geändert hat oder PawnIO fehlt.
+- `release.ps1` baut und veröffentlicht. Der Quelltext von OpenRGB 1.1 hängt am Release, weil die GPL-2.0 das verlangt.
+
+## Dateien
+
+`src/Updates.cs`, `release.ps1` (neu), `setup/Setup.cs`, `setup/lizenzen/HINWEISE.txt`, `src/Paths.cs`, `src/Program.cs`, `src/Ram.cs`,
+`src/Server.cs`, `src/Uninstall.cs`, `web/app.html`, `README.md`
+
+## Tests
+
+- Mit einer Scheinversion im Testordner bestanden: Update, falsche Prüfsumme wird abgelehnt, Wechsel auf eine ältere Version.
+- Oberfläche bei 1280 und 375 Pixel Breite.
+- Vor dem Veröffentlichen Verlauf und Programme auf private Daten durchsucht, nichts gefunden.
+- Nicht getestet: Update einer echten Installation, Installation von PawnIO durch das Setup.
+
+## Schritte für Nils
+
+1. `ColorHUB-Setup.exe` aus dem Release laden, starten und der Windows-Abfrage für den Arbeitsspeicher zustimmen.
+2. In ColorHUB Farben und Arbeitsspeicher prüfen.

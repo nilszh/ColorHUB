@@ -24,6 +24,7 @@ static class Setup
     static int Main(string[] args)
     {
         Paths.Init(args);
+        if (Array.IndexOf(args, "--update") >= 0) return Update();
         if (Array.IndexOf(args, "--silent") >= 0)
         {
             try { Install(false, Paths.Autostart); return 0; }
@@ -32,6 +33,24 @@ static class Setup
         Application.EnableVisualStyles();
         Application.Run(new SetupForm());
         return 0;
+    }
+
+    // Von ColorHUB gestartet, nachdem der Nutzer dem Update zugestimmt hat. Danach läuft ColorHUB in jedem Fall wieder.
+    static int Update()
+    {
+        int code = 0;
+        try
+        {
+            Install(File.Exists(Path.Combine(Paths.Desktop, Paths.Name + ".lnk")), Paths.Autostart);
+            if (Paths.RamInstalled && !Paths.RamCurrent) RamSetup();
+        }
+        catch (Exception e)
+        {
+            code = 1;
+            MessageBox.Show("Das Update hat nicht geklappt, deine bisherige Version bleibt.\n" + e.Message, "ColorHUB Update", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        try { Start(); } catch { }
+        return code;
     }
 
     public static bool Installed { get { return File.Exists(Path.Combine(Paths.App, "ColorHUB.exe")); } }
@@ -89,9 +108,6 @@ static class Setup
         return false;
     }
 
-    // Die Kopie des Hilfsprozesses aktualisiert sich nicht von selbst, deshalb nach einem Update neu einrichten.
-    public static bool RamCurrent { get { try { return Paths.RamInstalled && FileVersionInfo.GetVersionInfo(Path.Combine(Paths.RamHome, "ColorHUB.exe")).FileVersion == Paths.Version + ".0"; } catch { return false; } } }
-
     // Installiert bei Bedarf PawnIO und richtet den Hilfsprozess ein. Gibt "" zurück, wenn es geklappt hat.
     public static string RamSetup()
     {
@@ -123,7 +139,7 @@ class SetupForm : Form
         Text = "ColorHUB Setup"; Icon = Icon.ExtractAssociatedIcon(Paths.Exe);
         FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(15, 17, 19); ForeColor = Color.FromArgb(244, 245, 246); Font = new Font("Segoe UI", 10.5f);
-        bool update = Setup.Installed, current = Setup.RamCurrent, show = Paths.RamInstalled || Setup.CorsairRam();
+        bool update = Setup.Installed, current = Paths.RamCurrent, show = Paths.RamInstalled || Setup.CorsairRam();
         title.Font = new Font("Segoe UI Semibold", 18f); title.Location = new Point(24, 20); title.Size = new Size(430, 40);
         title.Text = update ? "ColorHUB aktualisieren" : "ColorHUB installieren";
         text.Location = new Point(26, 68); text.Size = new Size(430, 66);

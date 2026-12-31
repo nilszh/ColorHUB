@@ -2,7 +2,8 @@ ColorHUB bringt diese fremden Programme und Bibliotheken unverändert mit:
 
 OpenRGB 1.1 (engine\OpenRGB.exe)
   Lizenz: GPL-2.0, siehe GPL-2.0.txt
-  Quelltext: https://codeberg.org/OpenRGB/OpenRGB (Version release_1.1)
+  Quelltext: https://codeberg.org/OpenRGB/OpenRGB (Version release_1.1),
+  liegt auch bei jedem Release von ColorHUB: https://github.com/nilszh/ColorHUB/releases
 
 PawnIO 2.2.0 (engine\PawnIO_setup.exe), Treiber von namazso
   Lizenz: GPL-2.0 mit Ausnahme, siehe https://github.com/namazso/PawnIO
@@ -12,5 +13,6 @@ Mit OpenRGB kommen außerdem:
   Qt 6.8.3 (The Qt Company Ltd.), LGPL-3.0, siehe LGPL-3.0.txt und GPL-3.0.txt, Quelltext: https://download.qt.io
   libusb 1.0.27, LGPL-2.1 oder neuer, siehe LGPL-2.1.txt, Quelltext: https://github.com/libusb/libusb
   hidapi 0.15.0 (libusb/hidapi Team), https://github.com/libusb/hidapi
-  PawnIOLib und die PawnIO-Module (*.bin), https://github.com/namazso/PawnIO und https://github.com/namazso/PawnIO.Modules
+  PawnIOLib, https://github.com/namazso/PawnIO
+  PawnIO-Module (*.bin), LGPL-2.1, siehe LGPL-2.1.txt, Quelltext: https://github.com/namazso/PawnIO.Modules
   dxcompiler.dll und dxil.dll (Microsoft Corporation)

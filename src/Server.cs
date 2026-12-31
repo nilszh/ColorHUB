@@ -49,8 +49,12 @@ class Server
             Programs.Switch(new JavaScriptSerializer().Deserialize<string[]>(Body(q)), path.EndsWith("off"));
             return new { programs = Programs.List() };
         }
+        else if (path == "/api/update/search" && post) Updates.Search(true);
+        else if (path == "/api/update/older" && post) return Updates.Older();
+        else if (path == "/api/update/seen" && post) Updates.Seen();
+        else if (path == "/api/update/install" && post) Updates.Install(new JavaScriptSerializer().Deserialize<string>(Body(q)));
         else if (path != "/api/state") throw new Exception("Unbekannter Aufruf");
-        return new { settings = Store.Now, light = Light.State(), fans = Fans.State(), autostart = Program.Autostart(), version = Program.Version };
+        return new { settings = Store.Now, light = Light.State(), fans = Fans.State(), autostart = Program.Autostart(), version = Program.Version, update = Updates.State() };
     }
 
     static string Body(HttpListenerRequest q)

@@ -25,8 +25,7 @@ static class Ram
     static volatile bool stop; static Thread thread;
 
     static string Home { get { return Paths.RamHome; } }
-    static bool Installed { get { return Paths.RamInstalled; } }
-    public static bool Driver { get { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PawnIO")) return k != null; } }
+    static bool Installed { get { return Paths.RamInstalled && Paths.Driver; } }
 
     // ---- In ColorHUB
     public static void Start() { thread = new Thread(Loop) { IsBackground = true, Name = "RAM" }; thread.Start(); }
@@ -112,7 +111,7 @@ static class Ram
                 Store.Log("RAM: Einrichtung entfernt, der Treiber PawnIO bleibt installiert"); return 0;
             }
             string here = AppDomain.CurrentDomain.BaseDirectory;
-            if (!Driver) InstallDriver(Path.Combine(here, "engine", "PawnIO_setup.exe"));
+            if (!Paths.Driver) InstallDriver(Path.Combine(here, "engine", "PawnIO_setup.exe"));
             Copy(Path.Combine(here, "engine"), Path.Combine(Home, "engine"));
             File.Copy(Application.ExecutablePath, Path.Combine(Home, "ColorHUB.exe"));
             WriteConfig(Path.Combine(Home, "openrgb"));
