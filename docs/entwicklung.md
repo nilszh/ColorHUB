@@ -7,7 +7,8 @@ Technische Notizen. Was ColorHUB kann und wie man es installiert, steht in der [
 - Geht: NZXT RGB & Fan Controller (am Gerät geprüft am 30-12-2026, sechs Kanäle). NZXT CAM muss dafür beendet sein, es hält
   den Controller allein fest und regelt sonst auch das Tempo der Lüfter.
 - ASUS Mainboard (drei ARGB-Anschlüsse): wird gefunden, aber am Test-PC leuchtet dort nichts, vermutlich ist nichts angeschlossen.
-- Cherry MX 3.1: eigene Anbindung, Farben von Nils am Gerät bestätigt (30-12-2026).
+- Cherry MX 3.1: eigene Anbindung, Farben von Nils am Gerät bestätigt (30-12-2026). Die Leisten links und rechts stehen in der
+  Tastatur ab Adresse 0x28 (Effekt, Helligkeit, Tempo, Richtung, bunt, R, G, B) und leuchten wie die Tasten (Weiß bestätigt am 31-12-2026).
 - USB-Geräte von Razer, Logitech, Corsair, Cherry, SteelSeries, HyperX und Roccat, die OpenRGB kennt, erscheinen von selbst.
   Mit echten Geräten noch nicht getestet, weil keins angeschlossen ist.
 - Corsair-Arbeitsspeicher (Dominator Titanium DDR5, vier Module zu je 12 LEDs): am Gerät geprüft, Farben von Nils bestätigt (30-12-2026).

@@ -3,6 +3,7 @@ using System.IO;
 using System.Threading;
 
 // Cherry MX 3.1. Sie fehlt in OpenRGB, spricht aber dasselbe Protokoll wie dessen CherryKeyboardController.
+// Die Leisten links und rechts sind ein eigener Bereich mit denselben Werten, sie leuchten immer wie die Tasten.
 // Die Effekte rechnet die Tastatur selbst. Gesendet wird nur bei Änderungen, weil sie die Einstellung vermutlich speichert.
 static class Cherry
 {
@@ -54,8 +55,15 @@ static class Cherry
 
     static void Send(Hid h, byte[] d)
     {
+        Write(h, 0, d);
+        var side = new byte[8]; Array.Copy(d, 1, side, 0, 8); // ohne die Profilnummer am Anfang
+        Write(h, 0x28, side);
+    }
+
+    static void Write(Hid h, byte at, byte[] d)
+    {
         var b = new byte[64];
-        b[0] = 4; b[3] = 6; b[4] = (byte)d.Length; b[7] = 0x55; d.CopyTo(b, 8);
+        b[0] = 4; b[3] = 6; b[4] = (byte)d.Length; b[5] = at; b[7] = 0x55; d.CopyTo(b, 8);
         int sum = 0; for (int i = 3; i < b.Length; i++) sum += (sbyte)b[i]; // mit Vorzeichen, wie in OpenRGB
         b[1] = (byte)sum; b[2] = (byte)(sum >> 8);
         h.Send(b);

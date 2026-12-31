@@ -9,7 +9,7 @@ using Microsoft.Win32;
 // --test=ORDNER legt alles in einen eigenen Ordner, damit Tests die echte Installation nicht berühren.
 static class Paths
 {
-    public const string Version = "0.8.1", RamSince = "0.6.0"; // ab dieser Version ist der Hilfsprozess für den Arbeitsspeicher unverändert
+    public const string Version = "0.8.2", RamSince = "0.6.0"; // ab dieser Version ist der Hilfsprozess für den Arbeitsspeicher unverändert
     public static string Test = "", Name = "ColorHUB", App, Data, StartMenu, Desktop;
     public static int Port = 8775;
     public static readonly string Exe = Assembly.GetExecutingAssembly().Location;
