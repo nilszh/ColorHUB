@@ -29,12 +29,17 @@ nur am Dienst-Eintrag und hätte ihn deshalb nicht neu installiert. Ab 0.8.1 mus
 - Oberfläche bei 1280 und 375 Pixel Breite.
 - Vor dem Veröffentlichen Verlauf und Programme auf private Daten durchsucht, nichts gefunden.
 - Update vom echten GitHub-Release: Testversion 0.7.9 im Testordner auf 0.8.0.
-- Nicht getestet: Update der echten Installation, Installation von PawnIO durch das Setup.
+- Installation von 0.8.1 durch Nils am 31-12-2026 um 02:27:33: PawnIO neu installiert, Treiber und Hilfsprozess laufen, vier
+  Speichermodule (48 LEDs), Mainboard, Tastatur und Lüfter verbunden, Autostart an.
+- Nicht getestet: Update der echten Installation, Start zusammen mit Windows.
 
 - PawnIO am 31-12-2026 auf dem PC von Nils deinstalliert. Der Arbeitsspeicher lässt sich erst nach dem neuen Setup wieder steuern.
 - Die Build-Prüfung auf GitHub scheiterte zuletzt nur am Download von OpenRGB, Codeberg antwortete mit Fehler 500.
 
 ## Schritte für Nils
 
-1. `ColorHUB-Setup.exe` aus dem Release laden, starten und der Windows-Abfrage für den Arbeitsspeicher zustimmen.
-2. In ColorHUB Farben und Arbeitsspeicher prüfen.
+Keine, die Installation ist erledigt.
+
+## Offen
+
+Build-Prüfung auf GitHub neu starten, sobald Codeberg den Download von OpenRGB wieder liefert.
