@@ -31,7 +31,8 @@ nur am Dienst-Eintrag und hätte ihn deshalb nicht neu installiert. Ab 0.8.1 mus
 - Update vom echten GitHub-Release: Testversion 0.7.9 im Testordner auf 0.8.0.
 - Installation von 0.8.1 durch Nils am 31-12-2026 um 02:27:33: PawnIO neu installiert, Treiber und Hilfsprozess laufen, vier
   Speichermodule (48 LEDs), Mainboard, Tastatur und Lüfter verbunden, Autostart an.
-- Nicht getestet: Update der echten Installation, Start zusammen mit Windows.
+- Update der echten Installation von 0.8.1 auf 0.8.2 über den Knopf in ColorHUB, von Nils bestätigt.
+- Nicht getestet: Start zusammen mit Windows.
 
 - PawnIO am 31-12-2026 auf dem PC von Nils deinstalliert. Der Arbeitsspeicher lässt sich erst nach dem neuen Setup wieder steuern.
 - Die Build-Prüfung auf GitHub scheiterte zuletzt nur am Download von OpenRGB, Codeberg antwortete mit Fehler 500.
@@ -42,4 +43,4 @@ Keine, die Installation ist erledigt.
 
 ## Offen
 
-Build-Prüfung auf GitHub neu starten, sobald Codeberg den Download von OpenRGB wieder liefert.
+Nichts. Codeberg liefert OpenRGB wieder, die Build-Prüfung auf GitHub ist grün.

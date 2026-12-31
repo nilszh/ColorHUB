@@ -20,8 +20,8 @@ ColorHUB schreibt dieselben Werte (Effekt, Helligkeit, Farbe) jetzt auch in den 
 
 - Weiß an den Leisten von Nils am Gerät bestätigt.
 - „Fest“, „Atmen“, „Verlauf“ und „Licht aus“ mit dem Code aus 0.8.2 an die Tastatur gesendet und zurückgelesen: Tasten und Leisten stimmen, der Rest ist unverändert.
-- Nicht mit dem Auge geprüft: „Atmen“, „Verlauf“ und „Licht aus“ an den Leisten.
+- Nach dem Update auf 0.8.2 von Nils bestätigt: Die Leisten folgen den Tasten.
 
 ## Schritte für Nils
 
-Nach dem Release von 0.8.2 das Update in ColorHUB installieren.
+Keine, 0.8.2 ist veröffentlicht und installiert.
