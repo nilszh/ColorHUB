@@ -88,6 +88,10 @@ static class Programs
         return new Dictionary<string, List<string>>();
     }
 
+    // Beim Entfernen von ColorHUB: alles wieder einschalten, was es ausgeschaltet hat.
+    public static bool AnyOff { get { return Saved().Count > 0; } }
+    public static void Restore() { Switch(Saved().Keys.ToArray(), false); }
+
     static bool NeedsAdmin(Prog p) { bool m = false; foreach (var r in p.Run) Entries(r, (root, a) => m |= root == Registry.LocalMachine); return m || p.Services.Any(s => StartMode(s) > 0) || p.Tasks.Any(t => TaskOn(t) != null); }
 
     // Von der Oberfläche. Braucht ein Programm Adminrechte, fragt Windows nach.

@@ -10,29 +10,29 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("ColorHUB")]
 [assembly: AssemblyProduct("ColorHUB")]
-[assembly: AssemblyVersion("0.6.0.0")]
+[assembly: AssemblyVersion(Paths.Version + ".0")]
 
 static class Program
 {
-    public const string Version = "0.6.0", RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    static bool test; public static bool Test { get { return test; } } static int port = 8775;
+    public const string Version = Paths.Version;
+    public static bool Test { get { return Paths.Test != ""; } }
     static HubWindow window; static Control ui; static NotifyIcon icon;
 
     [STAThread]
     static void Main(string[] args)
     {
-        string dir = args.Where(a => a.StartsWith("--test=")).Select(a => a.Substring(7)).FirstOrDefault();
-        test = dir != null; if (test) port = 8776;
-        Store.Dir = test ? Path.GetFullPath(dir) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ColorHUB");
+        Paths.Init(args); Store.Dir = Paths.Data; int port = Paths.Port;
         string watch = args.Where(a => a.StartsWith("--guard=")).Select(a => a.Substring(8)).FirstOrDefault();
         if (watch != null) { Store.Dir = args.Where(a => a.StartsWith("--data=")).Select(a => a.Substring(7)).First(); Fans.Guard(int.Parse(watch)); return; }
         string programs = args.Where(a => a.StartsWith("--programs=")).Select(a => a.Substring(11)).FirstOrDefault();
         if (programs != null) { Store.Dir = args.Where(a => a.StartsWith("--data=")).Select(a => a.Substring(7)).First(); Environment.Exit(Programs.Elevated(programs)); }
         if (args.Contains("--ram")) Environment.Exit(Ram.Helper());
         if (args.Contains("--ram-setup") || args.Contains("--ram-remove")) { Store.Dir = args.Where(a => a.StartsWith("--data=")).Select(a => a.Substring(7)).First(); Environment.Exit(Ram.Install(args.Contains("--ram-setup"))); }
-        if (test) Programs.AddTest();
+        if (Test) Programs.AddTest();
+        if (args.Contains("--uninstall")) { Application.EnableVisualStyles(); Environment.Exit(Uninstall.Run(args.Contains("--silent"))); }
         bool first;
-        using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ColorHUB" + port, out first))
+        using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, Paths.ShowSignal, out first))
+        using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, Paths.QuitSignal))
         {
             if (!first) { show.Set(); return; } // läuft schon, nur das Fenster zeigen
             Application.EnableVisualStyles();
@@ -54,9 +54,10 @@ static class Program
                 icon = tray; tray.BalloonTipClicked += delegate { Open(); };
                 tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) Open(); };
                 var wait = ThreadPool.RegisterWaitForSingleObject(show, delegate { ui.BeginInvoke((Action)Open); }, null, -1, false);
+                var end = ThreadPool.RegisterWaitForSingleObject(quit, delegate { ui.BeginInvoke((Action)Application.Exit); }, null, -1, true); // vom Setup
                 if (!args.Contains("--hidden")) Open();
                 Application.Run();
-                icon = null; wait.Unregister(null);
+                icon = null; wait.Unregister(null); end.Unregister(null);
             }
             Fans.Stop(); Cherry.Stop(); Ram.Stop(); Light.Stop(); web.Stop();
         }
@@ -72,15 +73,15 @@ static class Program
 
     static void Open()
     {
-        if (window == null || window.IsDisposed) window = new HubWindow("http://localhost:" + port + "/");
+        if (window == null || window.IsDisposed) window = new HubWindow("http://localhost:" + Paths.Port + "/");
         window.Show(); if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Normal;
         window.Activate();
     }
 
-    public static bool Autostart() { using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) return !test && k != null && k.GetValue("ColorHUB") != null; }
+    public static bool Autostart() { return Paths.Autostart; }
     public static void SetAutostart(bool on)
     {
-        if (test) throw new Exception("Im Testbetrieb gibt es keinen Autostart.");
-        using (var k = Registry.CurrentUser.CreateSubKey(RunKey)) if (on) k.SetValue("ColorHUB", "\"" + Application.ExecutablePath + "\" --hidden"); else k.DeleteValue("ColorHUB", false);
+        if (Test) throw new Exception("Im Testbetrieb gibt es keinen Autostart.");
+        Paths.SetAutostart(on, Paths.Exe);
     }
 }

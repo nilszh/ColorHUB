@@ -24,9 +24,9 @@ static class Ram
     static List<RgbDevice> found = new List<RgbDevice>(); static string error = "";
     static volatile bool stop; static Thread thread;
 
-    static string Home { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "ColorHUB"); } }
-    static bool Installed { get { return File.Exists(Path.Combine(Home, "openrgb", "OpenRGB.json")); } }
-    static bool Driver { get { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PawnIO")) return k != null; } }
+    static string Home { get { return Paths.RamHome; } }
+    static bool Installed { get { return Paths.RamInstalled; } }
+    public static bool Driver { get { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PawnIO")) return k != null; } }
 
     // ---- In ColorHUB
     public static void Start() { thread = new Thread(Loop) { IsBackground = true, Name = "RAM" }; thread.Start(); }
