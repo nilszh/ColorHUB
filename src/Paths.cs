@@ -9,7 +9,7 @@ using Microsoft.Win32;
 // --test=ORDNER legt alles in einen eigenen Ordner, damit Tests die echte Installation nicht berühren.
 static class Paths
 {
-    public const string Version = "0.8.0", RamSince = "0.6.0"; // ab dieser Version ist der Hilfsprozess für den Arbeitsspeicher unverändert
+    public const string Version = "0.8.1", RamSince = "0.6.0"; // ab dieser Version ist der Hilfsprozess für den Arbeitsspeicher unverändert
     public static string Test = "", Name = "ColorHUB", App, Data, StartMenu, Desktop;
     public static int Port = 8775;
     public static readonly string Exe = Assembly.GetExecutingAssembly().Location;
@@ -34,7 +34,8 @@ static class Paths
     public static string RamHome { get { return In(Environment.SpecialFolder.ProgramFiles, "ColorHUB"); } }
     public static bool RamInstalled { get { return File.Exists(Path.Combine(RamHome, "openrgb", "OpenRGB.json")); } }
 
-    public static bool Driver { get { using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PawnIO")) return k != null; } }
+    // Der Dienst-Eintrag allein reicht nicht: Er bleibt stehen, wenn PawnIO deinstalliert wird.
+    public static bool Driver { get { if (!File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "PawnIO", "uninstall.exe"))) return false; using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\PawnIO")) return k != null; } }
     // Die Kopie des Hilfsprozesses aktualisiert sich nicht von selbst. Alt genug für eine neue Einrichtung ist sie nur vor RamSince.
     public static bool RamCurrent { get { try { return Driver && RamInstalled && new Version(System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(RamHome, "ColorHUB.exe")).FileVersion) >= new Version(RamSince); } catch { return false; } } }
 

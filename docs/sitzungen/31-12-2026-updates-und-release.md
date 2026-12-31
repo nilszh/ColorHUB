@@ -13,6 +13,11 @@ Update-Funktion wie bei AirDeck, danach Repo öffentlich und erster Release mit 
 - README auf Englisch und Deutsch, LICENSE, Schilder und Build-Prüfung wie bei AirDeck. Technisches steht in `docs/entwicklung.md`.
 - `release.ps1` baut und veröffentlicht. Der Quelltext von OpenRGB 1.1 hängt am Release, weil die GPL-2.0 das verlangt.
 
+## Fehler in 0.8.0, behoben in 0.8.1
+
+Nach der Deinstallation von PawnIO bleiben der Dienst-Eintrag und das Treiberpaket in Windows stehen. ColorHUB 0.8.0 erkannte den Treiber
+nur am Dienst-Eintrag und hätte ihn deshalb nicht neu installiert. Ab 0.8.1 muss auch der Programmordner von PawnIO da sein.
+
 ## Dateien
 
 `src/Updates.cs`, `release.ps1` (neu), `setup/Setup.cs`, `setup/lizenzen/HINWEISE.txt`, `src/Paths.cs`, `src/Program.cs`, `src/Ram.cs`,
@@ -25,6 +30,9 @@ Update-Funktion wie bei AirDeck, danach Repo öffentlich und erster Release mit 
 - Vor dem Veröffentlichen Verlauf und Programme auf private Daten durchsucht, nichts gefunden.
 - Update vom echten GitHub-Release: Testversion 0.7.9 im Testordner auf 0.8.0.
 - Nicht getestet: Update der echten Installation, Installation von PawnIO durch das Setup.
+
+- PawnIO am 31-12-2026 auf dem PC von Nils deinstalliert. Der Arbeitsspeicher lässt sich erst nach dem neuen Setup wieder steuern.
+- Die Build-Prüfung auf GitHub scheiterte zuletzt nur am Download von OpenRGB, Codeberg antwortete mit Fehler 500.
 
 ## Schritte für Nils
 
