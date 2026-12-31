@@ -10,6 +10,7 @@ Update-Funktion wie bei AirDeck, danach Repo öffentlich und erster Release mit 
 - ColorHUB liest `version.json` am neuesten Release, lädt das Setup erst nach einem Ja und vergleicht die SHA256-Summe.
 - Das Setup kennt `--update`: ColorHUB beenden, Dateien tauschen, neu starten. Klappt es nicht, bleibt die alte Version.
 - Der Hilfsprozess für den Arbeitsspeicher wird nur neu eingerichtet, wenn er sich geändert hat oder PawnIO fehlt.
+- README auf Englisch und Deutsch, LICENSE, Schilder und Build-Prüfung wie bei AirDeck. Technisches steht in `docs/entwicklung.md`.
 - `release.ps1` baut und veröffentlicht. Der Quelltext von OpenRGB 1.1 hängt am Release, weil die GPL-2.0 das verlangt.
 
 ## Dateien
@@ -22,7 +23,8 @@ Update-Funktion wie bei AirDeck, danach Repo öffentlich und erster Release mit 
 - Mit einer Scheinversion im Testordner bestanden: Update, falsche Prüfsumme wird abgelehnt, Wechsel auf eine ältere Version.
 - Oberfläche bei 1280 und 375 Pixel Breite.
 - Vor dem Veröffentlichen Verlauf und Programme auf private Daten durchsucht, nichts gefunden.
-- Nicht getestet: Update einer echten Installation, Installation von PawnIO durch das Setup.
+- Update vom echten GitHub-Release: Testversion 0.7.9 im Testordner auf 0.8.0.
+- Nicht getestet: Update der echten Installation, Installation von PawnIO durch das Setup.
 
 ## Schritte für Nils
 
