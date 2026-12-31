@@ -32,7 +32,8 @@ nur am Dienst-Eintrag und hätte ihn deshalb nicht neu installiert. Ab 0.8.1 mus
 - Installation von 0.8.1 durch Nils am 31-12-2026 um 02:27:33: PawnIO neu installiert, Treiber und Hilfsprozess laufen, vier
   Speichermodule (48 LEDs), Mainboard, Tastatur und Lüfter verbunden, Autostart an.
 - Update der echten Installation von 0.8.1 auf 0.8.2 über den Knopf in ColorHUB, von Nils bestätigt.
-- Nicht getestet: Start zusammen mit Windows.
+- Start zusammen mit Windows klappt (31-12-2026 13:00:16, Neustart um 12:59:27). NZXT CAM startet dort auch noch mit und belegt dann den
+  NZXT-Controller. ColorHUB weist darauf hin, CAM muss einmal in ColorHUB beendet werden.
 
 - PawnIO am 31-12-2026 auf dem PC von Nils deinstalliert. Der Arbeitsspeicher lässt sich erst nach dem neuen Setup wieder steuern.
 - Die Build-Prüfung auf GitHub scheiterte zuletzt nur am Download von OpenRGB, Codeberg antwortete mit Fehler 500.
